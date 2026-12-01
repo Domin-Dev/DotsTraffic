@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEditor.ShortcutManagement;
 using UnityEngine;
@@ -81,17 +82,16 @@ public class RoadElementEditor : Editor
         var prevPoints = new Dictionary<ConnectionBase,(List<Vector3> list,int counter)>();
 
         if(showConnectionHandles)
-            road.rootNode.VisitEdges((ConnectionBase prev,ConnectionBase connection) => 
+            road.rootNode.VisitEdges((ConnectionBase connection) => 
             {
-                DrawCurve(prevPoints,prev,connection);
+                DrawCurve(prevPoints,connection);
                 DrawConnectionHandlers(connection);
             });
         else
-            road.rootNode.VisitEdges((ConnectionBase prev,ConnectionBase connection) => DrawCurve(prevPoints,prev,connection));
+            road.rootNode.VisitEdges((ConnectionBase connection) => DrawCurve(prevPoints,connection));
         
-        if(showNodeHandles) road.rootNode.VisitNodes((RoadNode node) =>
-        {if(road.rootNode != node) DrawNodeHandles(node);});
-
+        if(showNodeHandles) road.rootNode.VisitNodes((RoadNode node) =>{ DrawNodeHandles(node);});
+ 
         foreach(var i in  prevPoints.Values)
             Handles.DrawAAPolyLine(i.list.ToArray());
     }
@@ -120,10 +120,13 @@ public class RoadElementEditor : Editor
             }
         }
     }
-    private void DrawCurve(Dictionary<ConnectionBase,(List<Vector3> list,int counter)> prevPoints,ConnectionBase prevConnection,ConnectionBase connection,float offset = 2.0f)
+    private static void DrawCurve(Dictionary<ConnectionBase,(List<Vector3> list,int counter)> prevPoints,ConnectionBase connection,float offset = 2.0f)
     {
         var node = connection.nodeA;
         var second = connection.nodeB;
+        var prevConnection =  node.links.Count > 1 ? node.GetNextConnection(connection) : null;
+        var nextConnection =  second.links.Count > 1 ? second.GetNextConnection(connection) : null;
+
 
         Vector3 startPoint = road.transform.TransformPoint(node.Position);
         Vector3 endPoint = road.transform.TransformPoint(second.Position);
@@ -131,8 +134,8 @@ public class RoadElementEditor : Editor
         Vector3 startHandler = road.transform.TransformPoint(connection.GetWorldHandle(node));
         Vector3 endHandler = road.transform.TransformPoint(connection.GetWorldHandle(second));
 
-        Vector3? prevStartHandler = node.links.Count > 1 ? road.transform.TransformPoint(node.GetNextConnection(connection).GetWorldHandle(node)) : null;
-        Vector3? nextEndHandler = second.links.Count > 1 ? road.transform.TransformPoint(second.GetNextConnection(connection).GetWorldHandle(second)) : null;
+        Vector3? prevStartHandler = prevConnection != null ? road.transform.TransformPoint(prevConnection.GetWorldHandle(node)) : null;
+        Vector3? nextEndHandler = nextConnection != null ? road.transform.TransformPoint(nextConnection.GetWorldHandle(second)) : null;
 
         Handles.color = connection is RoadConnection ? roadEditorSettings.HandleLineColor : roadEditorSettings.IntersectionConnectionColor;
         Handles.DrawBezier(startPoint, endPoint, startHandler, endHandler, Color.white, null, 5f);   
@@ -143,37 +146,76 @@ public class RoadElementEditor : Editor
         Handles.color = roadEditorSettings.MedianStripColor;
 
         //bool reverse = prevConnection 
-        
+
         if(prevConnection != null)
-        { 
-            var value = prevPoints[prevConnection];
-            value.counter++;
-            var l = offsetList.GetRange(half,offsetList.Count - half);
-            l.Reverse();
-            value.list.AddRange(l);
-            if(BezierUtility.RemoveSelfIntersections(value.list))
-                BezierUtility.RemoveSelfIntersections(value.list);
-
-            l = offsetList.GetRange(0,half);
-            l.Reverse();   
-            prevPoints.Add(connection,(l,1));
-
-                       // Debug.Log(prevConnection + "  " + connection);
-            if(value.counter == 2)
+        {        
+            if(prevPoints.ContainsKey(prevConnection))
             {
-
-                Debug.Log(prevConnection + "  " + connection);
-         //      Handles.DrawAAPolyLine(value.list.ToArray());
+                var value = prevPoints[prevConnection];
+                value.list.AddRange(offsetList.GetRange(0,half + 1));
+                Handles.DrawAAPolyLine(value.list.ToArray());
                 prevPoints.Remove(prevConnection);
             }
             else
-                prevPoints[prevConnection] = value;
+            {
+                prevPoints.Add(prevConnection,(offsetList.GetRange(0,half),1));
+            }
         }
         else
         {
-          //  Debug.Log(connection);
-            prevPoints.Add(connection,(offsetList,0));
+            if(nextConnection == null)
+                Handles.DrawAAPolyLine(offsetList.ToArray());
+            else
+                Handles.DrawAAPolyLine(offsetList.GetRange(0,half + 1).ToArray()); 
         }
+ 
+               
+        if(prevPoints.ContainsKey(connection))
+        {
+            var value = prevPoints[connection];
+            value.list.InsertRange(0,offsetList.GetRange(half-1,offsetList.Count - half));
+            Handles.DrawAAPolyLine(value.list.ToArray());
+            prevPoints.Remove(connection);
+        }
+        else
+        {
+            prevPoints.Add(connection,(offsetList.GetRange(half-1,offsetList.Count - half),0));
+        }
+        
+        
+        // if(prevConnection != null && prevPoints.ContainsKey(prevConnection))
+        // { 
+        //     var value = prevPoints[prevConnection];
+        //     value.counter++;
+        //     var l = offsetList.GetRange(half,offsetList.Count - half);
+        //  //  l.Reverse();
+        //     value.list.AddRange(l);
+        //     if(BezierUtility.RemoveSelfIntersections(value.list))
+        //         BezierUtility.RemoveSelfIntersections(value.list);
+        //     BezierUtility.RemoveSelfIntersections(value.list);
+        //     BezierUtility.RemoveSelfIntersections(value.list);
+            
+
+        //     l = offsetList.GetRange(0,half);
+        //     l.Reverse();   
+        //     prevPoints.Add(connection,(l,1));
+
+        //                // Debug.Log(prevConnection + "  " + connection);
+        //     if(value.counter == 2)
+        //     {
+
+        //         Debug.Log(prevConnection + "  " + connection);
+        //        Handles.DrawAAPolyLine(value.list.ToArray());
+        //         prevPoints.Remove(prevConnection);
+        //     }
+        //     else
+        //         prevPoints[prevConnection] = value;
+        // }
+        // else
+        // {
+        //   //  Debug.Log(connection);
+        //     prevPoints.Add(connection,(offsetList,0));
+        // }
 
        // Debug.Log(prevPoints.Count + " l");
         // if(prevConnection != null)
