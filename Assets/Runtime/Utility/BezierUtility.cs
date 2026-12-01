@@ -5,6 +5,7 @@ using UnityEngine;
 
 public static class BezierUtility
 {
+    private const float epsilon = 0.0001f;
     public static Vector3 Bezier(this ConnectionBase connectionBase, RoadElement road, float t)
     {
         Vector3 startPoint = road.transform.TransformPoint(connectionBase.nodeA.Position);
@@ -75,7 +76,7 @@ public static class BezierUtility
         }
         return rawOffsetPoints;
     }
-    public static List<Vector3> RemoveSelfIntersections(List<Vector3> points)
+    public static bool RemoveSelfIntersections(List<Vector3> points)
     {
         int count = points.Count;
         int cutStart = -1;
@@ -99,30 +100,28 @@ public static class BezierUtility
 
         if (cutStart != -1)
         {
-            List<Vector3> cleaned = new List<Vector3>();
-            for (int i = 0; i <= cutStart; i++) cleaned.Add(points[i]);
-            cleaned.Add(intersectionPoint);
-            for (int i = cutEnd + 1; i < count; i++) cleaned.Add(points[i]);
-            return cleaned;
-        }
-        return points;
-    }
-    public static bool TryGetLineIntersection(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4, out Vector3 intersection)
-    {
-        intersection = Vector3.zero;
-
-        float d = (p2.x - p1.x) * (p4.z - p3.z) - (p2.z - p1.z) * (p4.x - p3.x);
-        if (Mathf.Abs(d) < 0.0001f) return false;
-
-        float u = ((p3.x - p1.x) * (p4.z - p3.z) - (p3.z - p1.z) * (p4.x - p3.x)) / d;
-        float v = ((p3.x - p1.x) * (p2.z - p1.z) - (p3.z - p1.z) * (p2.x - p1.x)) / d;
-
-        if (u >= 0 && u <= 1 && v >= 0 && v <= 1)
-        {
-            intersection = new Vector3(p1.x + u * (p2.x - p1.x), p1.y, p1.z + u * (p2.z - p1.z));
+            points.RemoveRange(cutStart + 1,cutEnd - cutStart + 1);
+            points.Insert(cutStart + 1,intersectionPoint);
             return true;
         }
         return false;
     }
 
+
+    public static bool TryGetLineIntersection(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 intersection)
+    {
+        intersection = Vector3.zero;
+
+        float d = (p1.x - p0.x) * (p3.z - p2.z) - (p1.z - p0.z) * (p3.x - p2.x);
+        if (Mathf.Abs(d) < epsilon) return false;
+        float u = ((p2.x - p0.x) * (p3.z - p2.z) - (p2.z - p0.z) * (p3.x - p2.x)) / d;
+        float v = ((p2.x - p0.x) * (p1.z - p0.z) - (p2.z - p0.z) * (p1.x - p0.x)) / d;
+
+        if (u >= 0 && u <= 1 && v >= 0 && v <= 1)
+        {
+            intersection = new Vector3(p0.x + u * (p1.x - p0.x), p0.y, p0.z + u * (p1.z - p0.z));
+            return true;
+        }
+        return false;
+    }
 }

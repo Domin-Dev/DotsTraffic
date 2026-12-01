@@ -44,13 +44,17 @@ public class RoadNode : ISelectable
     {
         return nodeVisit.node;
     }
+    public override string ToString()
+    {
+        return $"[{Position}]";
+    }
     public void ConnectRoad(RoadNode roadNode)
     {
         Connect(new RoadConnection(this,roadNode));
     }
-    public void ConnectRoad(RoadNode roadNodeB,Vector3 handleA, Vector3 handleB)
+    public void ConnectRoad(RoadNode roadNodeA,RoadNode roadNodeB,Vector3 handleA, Vector3 handleB)
     {
-        Connect(new RoadConnection(this,roadNodeB,handleA,handleB));
+        Connect(new RoadConnection(roadNodeA,roadNodeB,handleA,handleB));
     } 
     public void Connect(ConnectionBase roadConnection)
     {
@@ -122,7 +126,7 @@ public class RoadNode : ISelectable
             return false;
         });
     }    
-    public void VisitEdges(Action<ConnectionBase,RoadNode,ConnectionBase> action)
+    public void VisitEdges(Action<ConnectionBase,ConnectionBase> action)
     {
         Visit((visited,stack,node) =>
         {
@@ -131,7 +135,7 @@ public class RoadNode : ISelectable
                 var newNode = link.GetSecond(node);
                 if(!visited.Contains(newNode))
                 {
-                    action.Invoke(node.connection,node.node,link);
+                    action.Invoke(node.connection,link);
                     stack.Push(new (newNode,link));
                 }
             }

@@ -28,38 +28,20 @@ public class RoadElement : MonoBehaviour
             });
         }
     }
-    public void DuplicatePoint(RoadNode roadPoint)
+    public void DuplicatePoint(RoadNode roadNode)
     {
-        if(roadPoint == null) return;
-        if(roadPoint.links.Count <= 1)
+        if(roadNode == null) return;
+        if(roadNode.links.Count <= 1)
         {
-            var link = roadPoint.links.FirstOrDefault();
-            Vector3 localHandle = link == null ? Vector3.right : link.GetLocalHandle(roadPoint);
-            roadPoint.ConnectRoad(new RoadNode(roadPoint.Position - localHandle * 2f),-localHandle,localHandle);  
-        }
-        else
-            roadPoint.ConnectRoad(new RoadNode(roadPoint));
+            var link = roadNode.links.FirstOrDefault();
+            Vector3 localHandle = link == null ? Vector3.right : link.GetLocalHandle(roadNode);
+            RoadNode node = new RoadNode(roadNode.Position - localHandle * 2f);
 
-                //     if(Points.Count == 1)
-                //     {
-                //         var direction = roadPoint.LocalPositionHandleA.normalized + roadPoint.LocalPositionHandleB.normalized;
-                //         if (direction.sqrMagnitude < 0.1f)
-                //             direction = Vector3.Cross(roadPoint.LocalPositionHandleA, Vector3.up).normalized;  
-                //         float length = roadPoint.LocalPositionHandleA.magnitude + roadPoint.LocalPositionHandleB.magnitude;
-                //         newPoint = new RoadNode(roadPoint.Position + direction * length,-roadPoint.LocalPositionHandleA,-roadPoint.LocalPositionHandleB); 
-                //     }
-                //     else
-                //         newPoint = new RoadNode((roadPoint.HandleA + roadPoint.HandleB) * 0.5f,-roadPoint.LocalPositionHandleA,-roadPoint.LocalPositionHandleA);  
-                // // }
-                // // else
-                // // {
-                // //     newPoint = new RoadNode(roadPoint.Position + roadPoint.LocalPositionHandleA * 2f,roadPoint.LocalPositionHandleA,-roadPoint.LocalPositionHandleA);  
-                // // }     
-          //  }
-          //  else
-          //      newPoint = new RoadNode(roadPoint);
-             //   newPoint.Position += (Points[index + 1].Position - roadPoint.Position).normalized;                   
-        //}
+            if(link == null || link.IsNodeB(roadNode))
+                roadNode.ConnectRoad(roadNode,node,-localHandle,localHandle);  
+            else
+                roadNode.ConnectRoad(node,roadNode,localHandle,-localHandle);  
+        }
     }  
     public void DeletePoint(RoadNode roadPoint)
     {
@@ -87,9 +69,9 @@ public class RoadElement : MonoBehaviour
                 rootNode = roadNodeA;
 
             connectionNodeA.RemoveConnectionsWithNode(node);
-            connectionNodeA.ConnectRoad(roadNodeA,connectionA.GetLocalHandle(connectionNodeA),handleA);
+            connectionNodeA.ConnectRoad(connectionNodeA,roadNodeA,connectionA.GetLocalHandle(connectionNodeA),handleA);
             connectionNodeB.RemoveConnectionsWithNode(node);
-            connectionNodeB.ConnectRoad(roadNodeB,connectionB.GetLocalHandle(connectionNodeB),handleB);
+            connectionNodeB.ConnectRoad(connectionNodeB,roadNodeB,connectionB.GetLocalHandle(connectionNodeB),handleB);
             RoadNode roadNode = new RoadNode((roadNodeA.Position + roadNodeB.Position) / 2f + Vector3.Cross(Vector3.up,roadNodeA.Position - roadNodeB.Position).normalized);
 
             roadNodeA.Connect(new IntersectionConnection(roadNodeA,roadNodeB));

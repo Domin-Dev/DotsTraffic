@@ -3,6 +3,7 @@ using UnityEngine;
 [System.Serializable]
 public abstract class ConnectionBase : ISelectable
 {
+    // From A to B
     public Vector3 LocalHandleA;
     public Vector3 LocalHandleB;
     [SerializeReference] public RoadNode nodeA;
@@ -24,8 +25,10 @@ public abstract class ConnectionBase : ISelectable
         this.LocalHandleA = handleA;
         this.LocalHandleB = handleB;
     }
-
-       
+    public override string ToString()
+    {
+        return $"A:{nodeA},B:{nodeB}";
+    }
     public Vector3 GetLocalHandle(RoadNode node)
     {
         if(node == nodeA)
@@ -72,4 +75,13 @@ public abstract class ConnectionBase : ISelectable
         else if(nodeB == node)
             nodeB = newNode;
     }
+    public bool IsNodeA(RoadNode node)
+    {
+        return node == nodeA;
+    }
+    public bool IsNodeB(RoadNode node)
+    {
+        return node == nodeB;
+    }
 }
+    
