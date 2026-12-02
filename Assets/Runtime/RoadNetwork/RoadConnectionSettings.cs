@@ -14,10 +14,10 @@ public class RoadConnectionSettings
 
     public float ForwardRoadwayWidth => ForwardLaneCount * LaneWidth;
     public float BackwardRoadwayWidth => BackwardLaneCount * LaneWidth;
-    public float HalfMedianStripWidth => MedianStripWidth * 0.5f;
-    public float MedianStripOffset => (BackwardLaneCount - ForwardLaneCount) * LaneWidth;
-    public float Width => MedianStripWidth + LaneWidth * (ForwardLaneCount + BackwardLaneCount);
-
+    public float Width => (IsOneWay ? 0 : MedianStripWidth)  + LaneWidth * LaneCount;
+    public bool IsOneWay => (ForwardLaneCount == 0 || BackwardLaneCount == 0) && LaneCount > 0;
+    public int LaneCount => ForwardLaneCount + BackwardLaneCount;
+ 
     public RoadConnectionSettings(RoadConnectionSettings settings)
     {
         this.ForwardLaneCount = settings.ForwardLaneCount;

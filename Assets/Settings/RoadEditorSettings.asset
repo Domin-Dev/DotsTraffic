@@ -15,13 +15,13 @@ MonoBehaviour:
   MedianStripColor: {r: 1, g: 0, b: 0, a: 1}
   LaneColor: {r: 1, g: 1, b: 1, a: 1}
   IntersectionConnectionColor: {r: 0, g: 1, b: 0, a: 1}
-  ForwardLaneColor: {r: 1, g: 0, b: 1, a: 1}
+  ForwardLaneColor: {r: 0.46555877, g: 1, b: 0, a: 1}
   BackwardLaneColor: {r: 0, g: 1, b: 1, a: 1}
   RoadPointColor: {r: 0, g: 0, b: 1, a: 1}
   SelectedRoadPointColor: {r: 0, g: 1, b: 1, a: 1}
   RoadPointSize: 0.4
   ConnectionPointColor: {r: 1, g: 0, b: 0, a: 1}
-  SelectedConnectionPointColor: {r: 1, g: 0, b: 1, a: 1}
+  SelectedConnectionPointColor: {r: 1, g: 0.46360776, b: 0, a: 1}
   ConnectionPointSize: 0.289
   handleColors:
   - {r: 0.8, g: 0, b: 0, a: 1}
