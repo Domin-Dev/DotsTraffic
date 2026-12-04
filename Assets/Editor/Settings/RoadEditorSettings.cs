@@ -16,6 +16,7 @@ public class RoadEditorSettings : ScriptableObject
     public Color SelectedRoadPointColor = Color.cyan;
     [Range(0.15f,2f)] public float RoadPointSize = 0.4f;
     [Header("Connection Point")]
+    public Color OverrideConnectionPointColor = new Color(0.4f,0,0);
     public Color ConnectionPointColor = Color.red;
     public Color SelectedConnectionPointColor = Color.magenta;
     [Range(0.1f,2f)] public float ConnectionPointSize = 0.2f;

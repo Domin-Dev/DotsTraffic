@@ -20,6 +20,7 @@ MonoBehaviour:
   RoadPointColor: {r: 0, g: 0, b: 1, a: 1}
   SelectedRoadPointColor: {r: 0, g: 1, b: 1, a: 1}
   RoadPointSize: 0.4
+  OverrideConnectionPointColor: {r: 0.4, g: 0, b: 0, a: 1}
   ConnectionPointColor: {r: 1, g: 0, b: 0, a: 1}
   SelectedConnectionPointColor: {r: 1, g: 0, b: 1, a: 1}
   ConnectionPointSize: 0.2

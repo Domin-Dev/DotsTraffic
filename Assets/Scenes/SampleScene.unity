@@ -798,10 +798,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   settings:
-    ForwardLaneCount: 10
-    BackwardLaneCount: 7
-    MedianStripWidth: 5.91
-    LaneWidth: 1.2
+    ForwardLaneCount: 1
+    BackwardLaneCount: 0
+    MedianStripWidth: 0
+    LaneWidth: 5.76
   rootNode:
     rid: 3186504627957792935
   references:
@@ -812,14 +812,14 @@ MonoBehaviour:
     - rid: 3186504627957792935
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: 7.257086, y: 0, z: -65.73709}
+        Position: {x: 664.30396, y: 0, z: -1135.5022}
         links:
         - rid: 3186504627957792936
     - rid: 3186504627957792936
       type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
       data:
-        LocalHandleA: {x: -13.192714, y: 0, z: 11.724043}
-        LocalHandleB: {x: -0.5624962, y: -0, z: -25.072937}
+        LocalHandleA: {x: -1306.5709, y: 0, z: -247.17975}
+        LocalHandleB: {x: 26.07605, y: 4.8881836, z: -326.8817}
         nodeA:
           rid: 3186504627957792935
         nodeB:
@@ -829,27 +829,34 @@ MonoBehaviour:
     - rid: 3186504627957792937
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: -40.982933, y: 0, z: 2.1615891}
+        Position: {x: 492.13156, y: 0, z: 190.67747}
         links:
         - rid: 3186504627957792936
         - rid: 3186504627957792946
     - rid: 3186504627957792946
       type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
       data:
-        LocalHandleA: {x: -5.6570663, y: 0, z: 89.608406}
-        LocalHandleB: {x: 1.405159, y: 0, z: -60.24023}
+        LocalHandleA: {x: -131.88962, y: -44.872253, z: 250.32542}
+        LocalHandleB: {x: -420.09937, y: 0, z: -175.38586}
         nodeA:
           rid: 3186504627957792937
         nodeB:
           rid: 3186504627957792947
         settings:
-          rid: -2
+          rid: 3186504653087178826
     - rid: 3186504627957792947
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: 21.995644, y: 0, z: 103.68981}
+        Position: {x: 389.5972, y: 0, z: 1237.05}
         links:
         - rid: 3186504627957792946
+    - rid: 3186504653087178826
+      type: {class: RoadConnectionSettings, ns: , asm: Assembly-CSharp}
+      data:
+        ForwardLaneCount: 8
+        BackwardLaneCount: 8
+        MedianStripWidth: 18.44
+        LaneWidth: 5.76
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
