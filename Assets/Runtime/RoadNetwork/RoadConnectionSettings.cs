@@ -12,11 +12,13 @@ public class RoadConnectionSettings
     [Min(0.0001f)]
     public float LaneWidth = 0.5f;
 
+
     public float ForwardRoadwayWidth => ForwardLaneCount * LaneWidth;
     public float BackwardRoadwayWidth => BackwardLaneCount * LaneWidth;
     public float Width => (IsOneWay ? 0 : MedianStripWidth)  + LaneWidth * LaneCount;
     public bool IsOneWay => (ForwardLaneCount == 0 || BackwardLaneCount == 0) && LaneCount > 0;
     public int LaneCount => ForwardLaneCount + BackwardLaneCount;
+    public float StartOffset => -Width / 2f;
  
     public RoadConnectionSettings(RoadConnectionSettings settings)
     {

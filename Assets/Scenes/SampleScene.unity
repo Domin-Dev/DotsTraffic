@@ -486,103 +486,6 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 1
---- !u!1 &675773437
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 675773438}
-  - component: {fileID: 675773439}
-  m_Layer: 0
-  m_Name: RoadElement
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &675773438
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 675773437}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1338044211}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &675773439
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 675773437}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2563c9c8cdf5abf738a8489727007b43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  settings:
-    ForwardLaneCount: 4
-    BackwardLaneCount: 5
-    MedianStripWidth: 1.6
-    LaneWidth: 1.26
-  rootNode:
-    rid: 3186504608102744148
-  references:
-    version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
-    - rid: 3186504608102744148
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 40.644753, y: 0, z: 5.0625486}
-        links:
-        - rid: 3186504608102744149
-    - rid: 3186504608102744149
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -17.609818, y: 0, z: -45.941998}
-        LocalHandleB: {x: 20.153576, y: 0, z: -2.1986217}
-        nodeA:
-          rid: 3186504608102744148
-        nodeB:
-          rid: 3186504608102744150
-        settings:
-          rid: -2
-    - rid: 3186504608102744150
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -11.893973, y: 0, z: -48.5693}
-        links:
-        - rid: 3186504608102744149
-        - rid: 3186504608102744151
-    - rid: 3186504608102744151
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -29.475805, y: -0, z: 3.2156153}
-        LocalHandleB: {x: 51.510475, y: 0, z: 34.915684}
-        nodeA:
-          rid: 3186504608102744150
-        nodeB:
-          rid: 3186504608102744152
-        settings:
-          rid: -2
-    - rid: 3186504608102744152
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -74.492325, y: 0, z: -13.139618}
-        links:
-        - rid: 3186504608102744151
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -794,356 +697,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1936811177}
-  - {fileID: 1600541593}
-  - {fileID: 675773438}
-  - {fileID: 1765458608}
+  - {fileID: 1887650732}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1490551021
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1490551022}
-  m_Layer: 0
-  m_Name: GameObject
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1490551022
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1490551021}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.152484, y: -0.44078955, z: -1.8395619}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1600541592
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1600541593}
-  - component: {fileID: 1600541594}
-  m_Layer: 0
-  m_Name: RoadElement
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1600541593
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1600541592}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2657, y: 0, z: 1122}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1338044211}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1600541594
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1600541592}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2563c9c8cdf5abf738a8489727007b43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  settings:
-    ForwardLaneCount: 9
-    BackwardLaneCount: 9
-    MedianStripWidth: 68.7
-    LaneWidth: 60.7
-  rootNode:
-    rid: 3186504585252438096
-  references:
-    version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
-    - rid: 3186504585252438096
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -117.940056, y: 0, z: -51.171368}
-        links:
-        - rid: 3186504585252438097
-        - rid: 3186504585252438100
-    - rid: 3186504585252438097
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -1.3884735, y: -0, z: -115.13859}
-        LocalHandleB: {x: -9.120114, y: -0, z: 112.32529}
-        nodeA:
-          rid: 3186504585252438096
-        nodeB:
-          rid: 3186504585252438098
-        settings:
-          rid: -2
-    - rid: 3186504585252438098
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 128.87166, y: 0, z: -114.67826}
-        links:
-        - rid: 3186504585252438097
-        - rid: 3186504601156190276
-    - rid: 3186504585252438100
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 26.717148, y: -0, z: -71.45652}
-        LocalHandleB: {x: 1.3884735, y: 0, z: 115.13859}
-        nodeA:
-          rid: 3186504585252438101
-        nodeB:
-          rid: 3186504585252438096
-        settings:
-          rid: -2
-    - rid: 3186504585252438101
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 90.29277, y: 0, z: 93.33475}
-        links:
-        - rid: 3186504585252438100
-        - rid: 3186504585252438102
-    - rid: 3186504585252438102
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 126.77385, y: 11.804169, z: 14.718033}
-        LocalHandleB: {x: -32.586292, y: 0, z: 87.153885}
-        nodeA:
-          rid: 3186504585252438103
-        nodeB:
-          rid: 3186504585252438101
-        settings:
-          rid: -2
-    - rid: 3186504585252438103
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -121.70442, y: 0, z: 188.3961}
-        links:
-        - rid: 3186504585252438102
-        - rid: 3186504585252438106
-    - rid: 3186504585252438106
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 97.887245, y: -0, z: 160.79878}
-        LocalHandleB: {x: -126.77385, y: -11.804169, z: -14.718033}
-        nodeA:
-          rid: 3186504585252438107
-        nodeB:
-          rid: 3186504585252438103
-        settings:
-          rid: -2
-    - rid: 3186504585252438107
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -245.54669, y: 0, z: -149.35876}
-        links:
-        - rid: 3186504585252438106
-        - rid: 3186504601156190274
-    - rid: 3186504601156190274
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 29.600677, y: 0, z: 154.821}
-        LocalHandleB: {x: -77.66644, y: 0, z: -127.582184}
-        nodeA:
-          rid: 3186504601156190275
-        nodeB:
-          rid: 3186504585252438107
-        settings:
-          rid: -2
-    - rid: 3186504601156190275
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -348.45, y: 0, z: -542.0456}
-        links:
-        - rid: 3186504601156190274
-        - rid: 3186504608102744132
-    - rid: 3186504601156190276
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 7.396332, y: 0, z: -91.09481}
-        LocalHandleB: {x: 45.344357, y: 0, z: 15.110161}
-        nodeA:
-          rid: 3186504585252438098
-        nodeB:
-          rid: 3186504601156190277
-        settings:
-          rid: -2
-    - rid: 3186504601156190277
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 14.347889, y: 0, z: -312.5102}
-        links:
-        - rid: 3186504601156190276
-    - rid: 3186504608102744132
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -8987.061, y: 0, z: -818.7446}
-        LocalHandleB: {x: -1764.8064, y: 0, z: -1436.9053}
-        nodeA:
-          rid: 3186504608102744133
-        nodeB:
-          rid: 3186504601156190275
-        settings:
-          rid: -2
-    - rid: 3186504608102744133
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -3960.7932, y: 0, z: -8010.404}
-        links:
-        - rid: 3186504608102744132
-        - rid: 3186504608102744134
-    - rid: 3186504608102744134
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -4330.0537, y: 0, z: 1262.1997}
-        LocalHandleB: {x: 3331.187, y: -0, z: 303.4798}
-        nodeA:
-          rid: 3186504608102744135
-        nodeB:
-          rid: 3186504608102744133
-        settings:
-          rid: -2
-    - rid: 3186504608102744135
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 1256.827, y: 0, z: -5197.304}
-        links:
-        - rid: 3186504608102744134
-        - rid: 3186504608102744136
-    - rid: 3186504608102744136
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -1301.968, y: 0, z: -2493.503}
-        LocalHandleB: {x: 2873.759, y: -0, z: -837.6935}
-        nodeA:
-          rid: 3186504608102744137
-        nodeB:
-          rid: 3186504608102744135
-        settings:
-          rid: -2
-    - rid: 3186504608102744137
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 3860.7632, y: 1438.8081, z: -394.0335}
-        links:
-        - rid: 3186504608102744136
-        - rid: 3186504608102744138
-    - rid: 3186504608102744138
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 2718.2207, y: 0, z: 168.96143}
-        LocalHandleB: {x: 1301.968, y: -0, z: 2493.503}
-        nodeA:
-          rid: 3186504608102744139
-        nodeB:
-          rid: 3186504608102744137
-        settings:
-          rid: -2
-    - rid: 3186504608102744139
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 6464.699, y: 0, z: 4776.7075}
-        links:
-        - rid: 3186504608102744138
-        - rid: 3186504608102744140
-    - rid: 3186504608102744140
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 2528.7422, y: 0, z: 2404.2153}
-        LocalHandleB: {x: -2896.805, y: 0, z: 1487.9375}
-        nodeA:
-          rid: 3186504608102744141
-        nodeB:
-          rid: 3186504608102744139
-        settings:
-          rid: -2
-    - rid: 3186504608102744141
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 1028.2578, y: 0, z: 4438.7847}
-        links:
-        - rid: 3186504608102744140
-        - rid: 3186504608102744142
-    - rid: 3186504608102744142
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 2336.4207, y: 0, z: 2591.4058}
-        LocalHandleB: {x: -2528.7422, y: -0, z: -2404.2153}
-        nodeA:
-          rid: 3186504608102744143
-        nodeB:
-          rid: 3186504608102744141
-        settings:
-          rid: -2
-    - rid: 3186504608102744143
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -4029.2266, y: 0, z: -369.646}
-        links:
-        - rid: 3186504608102744142
-        - rid: 3186504608102744144
-    - rid: 3186504608102744144
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 2336.4207, y: 0, z: 2591.4058}
-        LocalHandleB: {x: -2336.4207, y: -0, z: -2591.4058}
-        nodeA:
-          rid: 3186504608102744145
-        nodeB:
-          rid: 3186504608102744143
-        settings:
-          rid: -2
-    - rid: 3186504608102744145
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -8702.068, y: 0, z: -5552.4575}
-        links:
-        - rid: 3186504608102744144
-        - rid: 3186504608102744146
-    - rid: 3186504608102744146
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -963.42773, y: 0, z: 4412.603}
-        LocalHandleB: {x: -2336.4207, y: -0, z: -2591.4058}
-        nodeA:
-          rid: 3186504608102744147
-        nodeB:
-          rid: 3186504608102744145
-        settings:
-          rid: -2
-    - rid: 3186504608102744147
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -14586.642, y: 0, z: -7420.1235}
-        links:
-        - rid: 3186504608102744146
 --- !u!1 &1758821708
 GameObject:
   m_ObjectHideFlags: 0
@@ -1197,7 +753,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1765458607
+--- !u!1 &1887650731
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1205,8 +761,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1765458608}
-  - component: {fileID: 1765458609}
+  - component: {fileID: 1887650732}
+  - component: {fileID: 1887650733}
   m_Layer: 0
   m_Name: RoadElement
   m_TagString: Untagged
@@ -1214,298 +770,86 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1765458608
+--- !u!4 &1887650732
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1765458607}
+  m_GameObject: {fileID: 1887650731}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.3, z: -1.5}
+  m_LocalPosition: {x: 0.64, y: 0, z: -0.77}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1338044211}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1765458609
+--- !u!114 &1887650733
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1765458607}
+  m_GameObject: {fileID: 1887650731}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2563c9c8cdf5abf738a8489727007b43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   settings:
-    ForwardLaneCount: 3
-    BackwardLaneCount: 1
-    MedianStripWidth: 12.21
-    LaneWidth: 4.63
+    ForwardLaneCount: 10
+    BackwardLaneCount: 7
+    MedianStripWidth: 5.91
+    LaneWidth: 1.2
   rootNode:
-    rid: 3186504608102744153
+    rid: 3186504627957792935
   references:
     version: 2
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 3186504608102744153
+    - rid: 3186504627957792935
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: 27.519806, y: 0, z: -14.139419}
+        Position: {x: 7.257086, y: 0, z: -65.73709}
         links:
-        - rid: 3186504608102744154
-        - rid: 3186504608102744160
-    - rid: 3186504608102744154
+        - rid: 3186504627957792936
+    - rid: 3186504627957792936
       type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
       data:
-        LocalHandleA: {x: -21.61592, y: 0, z: -3.4372606}
-        LocalHandleB: {x: 40.54496, y: 0, z: 1.2393112}
+        LocalHandleA: {x: -13.192714, y: 0, z: 11.724043}
+        LocalHandleB: {x: -0.5624962, y: -0, z: -25.072937}
         nodeA:
-          rid: 3186504608102744153
+          rid: 3186504627957792935
         nodeB:
-          rid: 3186504608102744155
+          rid: 3186504627957792937
         settings:
           rid: -2
-    - rid: 3186504608102744155
+    - rid: 3186504627957792937
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: -68.03274, y: 0, z: 56.772003}
+        Position: {x: -40.982933, y: 0, z: 2.1615891}
         links:
-        - rid: 3186504608102744154
-        - rid: 3186504608102744156
-    - rid: 3186504608102744156
+        - rid: 3186504627957792936
+        - rid: 3186504627957792946
+    - rid: 3186504627957792946
       type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
       data:
-        LocalHandleA: {x: -40.54496, y: -0, z: -1.2393112}
-        LocalHandleB: {x: -31.465149, y: -31.42012, z: 119.86386}
+        LocalHandleA: {x: -5.6570663, y: 0, z: 89.608406}
+        LocalHandleB: {x: 1.405159, y: 0, z: -60.24023}
         nodeA:
-          rid: 3186504608102744155
+          rid: 3186504627957792937
         nodeB:
-          rid: 3186504608102744157
+          rid: 3186504627957792947
         settings:
           rid: -2
-    - rid: 3186504608102744157
+    - rid: 3186504627957792947
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: -142.94681, y: 0, z: -49.867355}
+        Position: {x: 21.995644, y: 0, z: 103.68981}
         links:
-        - rid: 3186504608102744156
-        - rid: 3186504608102744158
-    - rid: 3186504608102744158
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 44.850677, y: 31.42012, z: -178.62924}
-        LocalHandleB: {x: -160.25903, y: 0, z: 1.1436462}
-        nodeA:
-          rid: 3186504608102744157
-        nodeB:
-          rid: 3186504608102744159
-        settings:
-          rid: -2
-    - rid: 3186504608102744159
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 168.30495, y: 0, z: -151.79018}
-        links:
-        - rid: 3186504608102744158
-    - rid: 3186504608102744160
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -31.276947, y: 0, z: 69.007065}
-        LocalHandleB: {x: 29.705612, y: 0, z: 19.851334}
-        nodeA:
-          rid: 3186504608102744161
-        nodeB:
-          rid: 3186504608102744153
-        settings:
-          rid: -2
-    - rid: 3186504608102744161
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 131.89395, y: 0, z: -56.895016}
-        links:
-        - rid: 3186504608102744160
---- !u!1 &1936811176
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1936811177}
-  - component: {fileID: 1936811178}
-  m_Layer: 0
-  m_Name: RoadElement
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1936811177
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936811176}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -19.36, y: 0, z: -23.77}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1338044211}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1936811178
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936811176}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2563c9c8cdf5abf738a8489727007b43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  settings:
-    ForwardLaneCount: 1
-    BackwardLaneCount: 4
-    MedianStripWidth: 8.44
-    LaneWidth: 3.73
-  rootNode:
-    rid: 3186504585252438016
-  references:
-    version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
-    - rid: 3186504585252438016
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -2.2502918, y: 0, z: -62.70223}
-        links:
-        - rid: 3186504585252438017
-        - rid: 3186504585252438021
-    - rid: 3186504585252438017
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 3.4307919, y: -3.260248, z: 54.86807}
-        LocalHandleB: {x: -2.7838821, y: 1.4192362, z: -29.413883}
-        nodeA:
-          rid: 3186504585252438016
-        nodeB:
-          rid: 3186504585252438018
-        settings:
-          rid: -2
-    - rid: 3186504585252438018
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -88.846756, y: -0.14321518, z: -15.758987}
-        links:
-        - rid: 3186504585252438017
-        - rid: 3186504585252438019
-    - rid: 3186504585252438019
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 2.7838821, y: -1.4192362, z: 29.413883}
-        LocalHandleB: {x: 38.612694, y: 2.798963, z: -35.345978}
-        nodeA:
-          rid: 3186504585252438018
-        nodeB:
-          rid: 3186504585252438020
-        settings:
-          rid: -2
-    - rid: 3186504585252438020
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -2.3747902, y: -5.5447125, z: 33.267086}
-        links:
-        - rid: 3186504585252438019
-        - rid: 3186504585252438093
-    - rid: 3186504585252438021
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 0.18155289, y: -0, z: 31.794304}
-        LocalHandleB: {x: -3.4307919, y: 3.260248, z: -54.86807}
-        nodeA:
-          rid: 3186504585252438022
-        nodeB:
-          rid: 3186504585252438016
-        settings:
-          rid: -2
-    - rid: 3186504585252438022
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 180.14851, y: 0, z: -78.89436}
-        links:
-        - rid: 3186504585252438021
-        - rid: 3186504585252438023
-    - rid: 3186504585252438023
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 20.545319, y: 0, z: -5.751816}
-        LocalHandleB: {x: -0.18155289, y: 0, z: -31.794304}
-        nodeA:
-          rid: 3186504585252438024
-        nodeB:
-          rid: 3186504585252438022
-        settings:
-          rid: 3186504585252438095
-    - rid: 3186504585252438024
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: 62.40197, y: 0, z: -122.1405}
-        links:
-        - rid: 3186504585252438023
-        - rid: 3186504585252438025
-    - rid: 3186504585252438025
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: 53.291832, y: 0, z: 76.98677}
-        LocalHandleB: {x: -30.81755, y: 0, z: 5.424774}
-        nodeA:
-          rid: 3186504585252438026
-        nodeB:
-          rid: 3186504585252438024
-        settings:
-          rid: -2
-    - rid: 3186504585252438026
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -106.483665, y: 0, z: -134.36388}
-        links:
-        - rid: 3186504585252438025
-    - rid: 3186504585252438093
-      type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
-      data:
-        LocalHandleA: {x: -38.612694, y: -2.798963, z: 35.345978}
-        LocalHandleB: {x: -27.245514, y: 0, z: 173.65579}
-        nodeA:
-          rid: 3186504585252438020
-        nodeB:
-          rid: 3186504585252438094
-        settings:
-          rid: -2
-    - rid: 3186504585252438094
-      type: {class: RoadNode, ns: , asm: Assembly-CSharp}
-      data:
-        Position: {x: -166.90929, y: -11.379844, z: -87.7005}
-        links:
-        - rid: 3186504585252438093
-    - rid: 3186504585252438095
-      type: {class: RoadConnectionSettings, ns: , asm: Assembly-CSharp}
-      data:
-        ForwardLaneCount: 0
-        BackwardLaneCount: 0
-        MedianStripWidth: 7.99
-        LaneWidth: 1.16
+        - rid: 3186504627957792946
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1517,4 +861,3 @@ SceneRoots:
   - {fileID: 902928587}
   - {fileID: 1758821710}
   - {fileID: 1338044211}
-  - {fileID: 1490551022}

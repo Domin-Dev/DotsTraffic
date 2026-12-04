@@ -49,4 +49,17 @@ public class RoadEditorSettings : ScriptableObject
         return colors;
     }
     public Color NextHandleColor(int index) => handleColors[index % handleColors.Length];
+    public Color GetColor(CurveType curveType)
+    {
+        switch(curveType)
+        {
+            case CurveType.BackwardLane:
+                return BackwardLaneColor;
+            case CurveType.ForwardLane:
+                return ForwardLaneColor;
+            case CurveType.MedianStrip:
+                return MedianStripColor;
+        }
+        return Color.white;
+    }
 }
