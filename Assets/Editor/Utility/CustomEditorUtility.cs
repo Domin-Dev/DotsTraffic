@@ -25,7 +25,7 @@ public static class CustomEditorUtility
     public static void FloatField<T>(T[] values,string fieldName,Action<T,float> setValue,Func<T,float> getValue,float min = float.MinValue,float max = float.MaxValue)
     {
         var oldValue = GetValue(values,getValue);
-        SetValue(values,setValue,oldValue,math.clamp(EditorGUILayout.FloatField(fieldName,oldValue),min,max));
+        SetValue(values,setValue,oldValue,math.clamp(EditorGUILayout.DelayedFloatField(fieldName,oldValue),min,max));
     }
     private static K GetValue<T,K>(T[] values,Func<T,K> getValue)
     {

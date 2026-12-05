@@ -4,6 +4,7 @@ using System.Linq;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEditor;
+using UnityEditor.MemoryProfiler;
 using UnityEditor.ShortcutManagement;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ public class RoadElementEditor : Editor
 {   
     private class ConnectionPoints
     {
+
         public List<(List<Vector3> points,CurveType type)> Points = new ();
 
         public ConnectionPoints(){}
@@ -19,34 +21,73 @@ public class RoadElementEditor : Editor
         {
             foreach(var p in connection.Points)
                 Points.Add((selector(p.points),p.type));
-
-            Debug.Log("liczba " + Points.Count);
         }
         public void Add(List<Vector3> points,CurveType type)
         {
             Points.Add((points,type));   
         } 
-        public void Connect(ConnectionPoints connection, Action<List<Vector3>,List<Vector3>> connectFromTo)
-        {
+        public void Connect(ConnectionPoints connection, Action<List<Vector3>,List<Vector3>> connectFromTo, Func<List<Vector3>,List<Vector3>> getRange)
+        {      
+            if(connection.Points.Count == 0) return; 
+
             int startIndex = 0;
             int startIndex2 = 0;
             int count = ReadNextType(startIndex,out int next, out CurveType type);
             int count2 = connection.ReadNextType(startIndex2,out int next2, out CurveType type2);
+            List<(int index,(List<Vector3> points,CurveType type) value)> toAdd = new ();
+            
+            int k = 0;
+            bool oneWay = IsOneWay();
+            bool oneWay2 = connection.IsOneWay();
+            bool anyOneWay = oneWay || oneWay2;
 
-            while(startIndex >= 0 || startIndex2 >= 0)
+            int oneWayValue = oneWay ? 1 : 0;
+            int oneWayValue2 = oneWay2 ? 1 : 0;
+            if(oneWay && oneWay2)
+            {
+                oneWayValue = 0;
+                oneWayValue2 = 0;
+            }
+
+
+            while(startIndex2 >= 0)
             {
                 if(type == type2)
                 {
                     int diff = count2 - count;
+
                     Debug.Log(" " + type);
-                    for (int i = 1; i < math.min(count,count2) + 1; i++)
+
+                    if(type == CurveType.ForwardLane)
                     {
-                                                //Debug.Log((startIndex + count - i) + " " +(startIndex2 + count2 - i));
-                        Debug.Log(connection.Points.Count + " " + Points.Count);
-                        connectFromTo(connection.Points[startIndex2 + count2 - i].points,Points[startIndex + count - i].points);
+                        int min = math.min(count + oneWayValue2,count2 + oneWayValue);
+                        for (int i = 0; i < min; i++)
+                        {
+                            Connect(getRange,connectFromTo,connection.Points[startIndex2 + i - oneWayValue],startIndex + i - oneWayValue2);
+                        }    
+                        Debug.Log(diff + " klllk " + oneWayValue + " " + oneWayValue2);
+
+                        for (int i = 0; i < diff + oneWayValue - oneWayValue2; i++)
+                        {
+                           Debug.Log((startIndex2 + min)+ "kk" + startIndex + " " + (startIndex2 + min    + i));
+                            var temp = connection.Points[startIndex2 + min + i - oneWayValue];
+                            Points.Insert(startIndex,(getRange(temp.points),temp.type));
+                        }
                     }
-                //    for (int i = 0; i < diff; i++)
-                   //     Points.Insert(startIndex,(connection.Points[startIndex2 + i]));
+                    else
+                    {   
+                        for (int i = 1 ; i < math.min(count + oneWayValue2,count2 + oneWayValue) + 1; i++)
+                        {
+                            Connect(getRange,connectFromTo,connection.Points[startIndex2 + count2 - i + oneWayValue],startIndex + count - i + oneWayValue2);   
+                        }
+
+                        for (int i = 0; i < diff + oneWayValue + oneWayValue2; i++)
+                        {
+                            Debug.Log(i);
+                            var temp = connection.Points[startIndex2 + i];
+                            Points.Insert(startIndex,(getRange(temp.points),temp.type));
+                        }
+                    }
                     startIndex = next;
                     startIndex2 = next2;
                     count = ReadNextType(startIndex,out next, out type);
@@ -56,8 +97,9 @@ public class RoadElementEditor : Editor
                 {
                     if(type > type2)
                     {
+                        Debug.Log("ne");
                         for (int i = 0; i < count2; i++)
-                            Points.Insert(startIndex,connection.Points[startIndex2 + i]);
+                            toAdd.Add((startIndex,connection.Points[startIndex2 + i]));
                         startIndex2 = next2;
                         count2 = connection.ReadNextType(startIndex2,out next2, out type2);
                     } 
@@ -65,9 +107,38 @@ public class RoadElementEditor : Editor
                     {
                         startIndex = next;
                         count = ReadNextType(startIndex,out next, out type);
+                        if(startIndex < 0)
+                        {
+                            for (int i = startIndex2; i < connection.Points.Count; i++)
+                            {
+                                var temp = connection.Points[i];
+                                Points.Add((getRange(temp.points),temp.type));
+                            }
+                            break;
+                        }
                     }
                 }
+                k++;
+                if(k > 50)
+                {
+                    Debug.Log(startIndex + " kk "+ startIndex2 + " " + type + "  " + type2);
+                    Debug.Log("k poand 50");
+                    break;
+                }
             }
+
+            foreach(var item in toAdd)
+                Points.Insert(item.index,(getRange(item.value.points),item.value.type));
+        }
+        private void Connect(Func<List<Vector3>,List<Vector3>> getRange,Action<List<Vector3>,List<Vector3>> connectFromTo,(List<Vector3> points,CurveType type) from,int indexTo)
+        {
+            var to = Points[indexTo];
+            if(to.type != from.type && to.type == CurveType.MedianStrip)
+            {
+                to.type = from.type;
+                Points[indexTo] = to;
+            }
+            connectFromTo(getRange(from.points),to.points);    
         }
         private int ReadNextType(int startIndex,out int nextStartIndex,out CurveType type)
         {
@@ -90,6 +161,14 @@ public class RoadElementEditor : Editor
                 counter++;
             }
             return counter;
+        }
+        private bool IsOneWay()
+        {
+            if(Points.Count == 0) return false;
+            var type = Points[0].type;
+            for(int i = 1; i < Points.Count; i++)
+                if(type != Points[i].type) return false;
+            return true;
         }
     }
 
@@ -255,20 +334,18 @@ public class RoadElementEditor : Editor
             start += offset.rightOffset;
         }
 
-        Debug.Log("licz" + connectionPoints.Points.Count);
-
         if(prevConnection != null)
         {        
             if(prevPoints.ContainsKey(prevConnection))
             {
-                Debug.Log(connection);int k = 0;
                 prevPoints[prevConnection].Connect(connectionPoints,(from,to) =>
                 {
-                    int half = from.Count / 2;  
-                    k ++; 
-                    to.AddRange(from.GetRange(0,half + 1));
+                    to.AddRange(from);
                     BezierUtility.RemoveSelfIntersections(to);
-                                        Debug.Log("k " + k + " " + to[0]);
+                },(x) =>
+                {
+                    int half = x.Count / 2; 
+                    return x.GetRange(0,half + 1);
                 });
             }
             else
