@@ -67,25 +67,31 @@ public class RoadNode : ISelectable
         if(!roadNode.links.Any(x => x.Contains(this)))
             roadNode.links.Add(roadConnection);
     }
-    public (RoadConnection A, RoadConnection B) GetRoadConnections()
+    public bool TryGetRoadConnectionsAB(out RoadConnection A,out RoadConnection B)
     {
-        RoadConnection a = null;
-        RoadConnection b = null;
+        A = default;
+        B = default;
+        if(links.Count != 2) 
+            return false;
+
         foreach (var link in links)
         {
             if (!(link is RoadConnection connection))
                 continue;
 
-            if (a == null)
-                a = connection;
-            else
-            {
-                b = connection;
-                break;
-            }
+            if(link.IsNodeA(this))
+                A = connection;
+            else if(link.IsNodeB(this))
+                B = connection;
         }
-        return (a, b);
+        return A != null && B != null;
     }
+    public RoadConnection GetMainRoadConnection()
+    {
+        if(links.Count < 3) return default;
+        return links.FirstOrDefault(x => x is RoadConnection) as RoadConnection;
+    }
+    
     public void VisitFirstLeaf(Action<RoadNode> action)
     {
         Visit((visited,stack,node) =>

@@ -27,6 +27,21 @@ public class RoadConnectionSettings
         this.MedianStripWidth = settings.MedianStripWidth;
         this.LaneWidth = settings.LaneWidth;
     }
+    public RoadConnectionSettings(float MedianStripWidth = 1f,float LaneWidth = 0.5f, int ForwardLaneCount = 1,int BackwardLaneCount = 1)
+    {
+        this.ForwardLaneCount = ForwardLaneCount;
+        this.BackwardLaneCount = BackwardLaneCount;
+        this.MedianStripWidth = MedianStripWidth;
+        this.LaneWidth = LaneWidth;
+    }
+    public override bool Equals(object obj)
+    {
+        return obj is RoadConnectionSettings s && (s == this || (
+        ForwardLaneCount == s.ForwardLaneCount && 
+        BackwardLaneCount == s.BackwardLaneCount && 
+        MedianStripWidth == s.MedianStripWidth &&
+        LaneWidth == s.LaneWidth));
+    }
     public void ChangeToOneWayRoad()
     {
         ForwardLaneCount += BackwardLaneCount;

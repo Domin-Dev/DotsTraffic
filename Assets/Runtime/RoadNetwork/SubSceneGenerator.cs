@@ -34,6 +34,8 @@ public class SubSceneGenerator : MonoBehaviour
     public void CreateRoadElement()
     {
         var gameObject = new GameObject("RoadElement",typeof(RoadElement));
+       // gameObject.GetComponent<RoadElement>().settings = new RoadConnectionSettings();
+
         gameObject.transform.SetParent(transform);
         Selection.activeGameObject = gameObject;
         EditorGUIUtility.PingObject(gameObject);

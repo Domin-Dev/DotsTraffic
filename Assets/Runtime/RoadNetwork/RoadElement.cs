@@ -6,7 +6,10 @@ public class RoadElement : MonoBehaviour
 {    
     public RoadConnectionSettings settings;
     [HideInInspector] [SerializeReference] public RoadNode rootNode = new RoadNode(Vector3.right,Vector3.left);
-    
+    public RoadElement()
+    {
+        settings = new RoadConnectionSettings();
+    }
     public void ApplyToAllConnections()
     {
         rootNode.VisitEdges(x =>
@@ -16,7 +19,7 @@ public class RoadElement : MonoBehaviour
                 connection.settings = null;
         });
     }
-    public void ProjectToSurface()
+    public void ProjectToSurface()  
     {
         if(transform.parent.TryGetComponent<SubSceneGenerator>(out var generator))
         {
@@ -55,8 +58,7 @@ public class RoadElement : MonoBehaviour
     }
     public void CreateIntersection(RoadNode node)
     {
-        (RoadConnection connectionA, RoadConnection connectionB) = node.GetRoadConnections();
-        if(connectionA != null && connectionB != null)
+        if(node.TryGetRoadConnectionsAB(out RoadConnection connectionA, out RoadConnection connectionB))
         {           
             var handleA = connectionA.GetLocalHandle(node);
             var handleB = connectionB.GetLocalHandle(node);
@@ -69,9 +71,10 @@ public class RoadElement : MonoBehaviour
                 rootNode = roadNodeA;
 
             connectionNodeA.RemoveConnectionsWithNode(node);
-            connectionNodeA.ConnectRoad(connectionNodeA,roadNodeA,connectionA.GetLocalHandle(connectionNodeA),handleA);
+            connectionNodeA.ConnectRoad(roadNodeA,connectionNodeA,handleA,connectionA.GetLocalHandle(connectionNodeA));
             connectionNodeB.RemoveConnectionsWithNode(node);
             connectionNodeB.ConnectRoad(connectionNodeB,roadNodeB,connectionB.GetLocalHandle(connectionNodeB),handleB);
+
             RoadNode roadNode = new RoadNode((roadNodeA.Position + roadNodeB.Position) / 2f + Vector3.Cross(Vector3.up,roadNodeA.Position - roadNodeB.Position).normalized);
 
             roadNodeA.Connect(new IntersectionConnection(roadNodeA,roadNodeB));
