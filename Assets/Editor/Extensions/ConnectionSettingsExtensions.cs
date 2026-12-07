@@ -1,8 +1,6 @@
 
 using System.Collections.Generic;
 using Unity.Mathematics;
-using UnityEngine;
-
 public static class ConnectionSettingsExtensions
 {
     public static List<(float leftOffset,int count,CurveType type,float rightOffset)> GetOffsets(this RoadConnectionSettings settings,int ForwardLaneLimit = int.MaxValue,int BackwardLaneLimit = int.MaxValue)
@@ -21,6 +19,5 @@ public static class ConnectionSettingsExtensions
                 (settings.LaneWidth,1,CurveType.MedianStrip,0f) :
                 (settings.MedianStripWidth,2,CurveType.MedianStrip,settings.LaneWidth-settings.MedianStripWidth),
                 (settings.LaneWidth,math.min(settings.BackwardLaneCount,BackwardLaneLimit),CurveType.BackwardLane,0f)};
-
     }
 }

@@ -15,6 +15,11 @@ public class RoadEditorSettings : ScriptableObject
     public Color RoadPointColor = Color.blue;
     public Color SelectedRoadPointColor = Color.cyan;
     [Range(0.15f,2f)] public float RoadPointSize = 0.4f;
+
+    [Header("Direction Arrow")]
+    [Range(0.15f,2f)] public float DirectionArrowSize = 0.4f;
+    [Range(0f,15f)] public float DirectionArrowOffset = 2f;
+
     [Header("Connection Point")]
     public Color OverrideConnectionPointColor = new Color(0.4f,0,0);
     public Color ConnectionPointColor = Color.red;

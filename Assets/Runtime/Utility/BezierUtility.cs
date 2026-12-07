@@ -5,7 +5,8 @@ using UnityEngine;
 
 public static class BezierUtility
 {
-    private const float epsilon = 0.0001f;
+    public const float epsilon = 0.0001f;
+    public const float epsilonSqr = epsilon * epsilon;
     public static Vector3 Bezier(this ConnectionBase connectionBase, RoadElement road, float t)
     {
         Vector3 startPoint = road.transform.TransformPoint(connectionBase.nodeA.Position);
@@ -50,13 +51,18 @@ public static class BezierUtility
         };
     }
     public static List<Vector3> GetOffsetBezier( Vector3 startPoint, Vector3 startHandler, Vector3 endHandler, Vector3 endPoint,
-    Vector3? prevStartHandler, Vector3? nextEndHandler, float offset, int segments = 40)
+    Vector3? prevStartHandler, Vector3? nextEndHandler, float offset, int segments = 40, float range = 1f)
     {
         List<Vector3> rawOffsetPoints = new List<Vector3>();
+        range = math.clamp(range,0,1f);
+
+        float segmentOffset = range * 1f /(float)segments;
+        float t = 0;
 
         for (int i = 0; i <= segments; i++) 
         {
-            float t = i / (float)segments;
+            t = i * segmentOffset;
+
             Vector3 pos = Bezier(startPoint, startHandler, endHandler, endPoint, t);
             Vector3 tangent = Tangent(startPoint, startHandler, endHandler, endPoint, t).normalized;
 
@@ -65,7 +71,7 @@ public static class BezierUtility
                 Vector3 prevTangent = (startPoint - prevStartHandler.Value).normalized;
                 tangent = (prevTangent + tangent) * 0.5f;
             }
-            else if (i == segments && nextEndHandler.HasValue)
+            else if (i == segments && nextEndHandler.HasValue && range == 1f)
             {
                 Vector3 nextTangent = (nextEndHandler.Value - endPoint).normalized;
                 tangent = (tangent + nextTangent) * 0.5f;

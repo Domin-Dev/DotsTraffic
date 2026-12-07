@@ -17,6 +17,7 @@ public static class CustomEditorUtility
         button.style.height = EditorGUIUtility.singleLineHeight;
         return button;
     }
+  
     public static void IntSlider<T>(T[] values,string fieldName,Action<T,int> setValue,Func<T,int> getValue,int min,int max)
     {
         var oldValue = GetValue(values,getValue);

@@ -12,6 +12,8 @@ public static class CustomEditorIcons
     public static readonly Texture Duplicate = LoadUnityIcon("TreeEditor.Duplicate");
     public static readonly Texture Connection = LoadUnityIcon("d_EditCollider");
     public static readonly Texture Disconnection = LoadUnityIcon("d_UnityEditor.Graphs.AnimatorControllerTool");
+    public static readonly Texture Visibility = LoadUnityIcon("animationvisibilitytoggleon");
+    public static readonly Texture Settings = LoadUnityIcon("d_Settings");
     
     private static Texture LoadCustomIcon(string name)
     {

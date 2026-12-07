@@ -74,6 +74,14 @@ public class RoadNode : ISelectable
         if(links.Count != 2) 
             return false;
 
+        GetRoadConnectionsAB(out A,out B);
+        return A != null && B != null;
+    }
+    public void GetRoadConnectionsAB(out RoadConnection A,out RoadConnection B)
+    {
+        A = default;
+        B = default;
+
         foreach (var link in links)
         {
             if (!(link is RoadConnection connection))
@@ -84,13 +92,17 @@ public class RoadNode : ISelectable
             else if(link.IsNodeB(this))
                 B = connection;
         }
-        return A != null && B != null;
     }
-    public RoadConnection GetMainRoadConnection()
+    public RoadConnection GetRoadConnection()
     {
         if(links.Count < 3) return default;
         return links.FirstOrDefault(x => x is RoadConnection) as RoadConnection;
+    }    
+    public RoadConnection[] GetRoadConnections()
+    {
+        return links.Where(x => x is RoadConnection).Cast<RoadConnection>().ToArray();
     }
+
     
     public void VisitFirstLeaf(Action<RoadNode> action)
     {

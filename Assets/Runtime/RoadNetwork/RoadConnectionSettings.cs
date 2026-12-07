@@ -4,14 +4,14 @@ using UnityEngine;
 public class RoadConnectionSettings
 {
     [Range(0,20)]
-    public int ForwardLaneCount = 1;
+    public int ForwardLaneCount;
     [Range(0,20)]
-    public int BackwardLaneCount = 1;
+    public int BackwardLaneCount;
     [Min(0)]
-    public float MedianStripWidth = 0.1f;
+    public float MedianStripWidth;
     [Min(0.0001f)]
-    public float LaneWidth = 0.5f;
-
+    public float LaneWidth;    
+    public float Offset;
 
     public float ForwardRoadwayWidth => ForwardLaneCount * LaneWidth;
     public float BackwardRoadwayWidth => BackwardLaneCount * LaneWidth;
@@ -26,13 +26,11 @@ public class RoadConnectionSettings
         this.BackwardLaneCount = settings.BackwardLaneCount;
         this.MedianStripWidth = settings.MedianStripWidth;
         this.LaneWidth = settings.LaneWidth;
+        this.Offset = settings.Offset;
     }
-    public RoadConnectionSettings(float MedianStripWidth = 1f,float LaneWidth = 0.5f, int ForwardLaneCount = 1,int BackwardLaneCount = 1)
+    public RoadConnectionSettings(float MedianStripWidth = 1f,float LaneWidth = 0.5f, int ForwardLaneCount = 1,int BackwardLaneCount = 1, float Offset = 0f)
     {
-        this.ForwardLaneCount = ForwardLaneCount;
-        this.BackwardLaneCount = BackwardLaneCount;
-        this.MedianStripWidth = MedianStripWidth;
-        this.LaneWidth = LaneWidth;
+        Reset(MedianStripWidth,LaneWidth,ForwardLaneCount,BackwardLaneCount,Offset);
     }
     public override bool Equals(object obj)
     {
@@ -40,7 +38,8 @@ public class RoadConnectionSettings
         ForwardLaneCount == s.ForwardLaneCount && 
         BackwardLaneCount == s.BackwardLaneCount && 
         MedianStripWidth == s.MedianStripWidth &&
-        LaneWidth == s.LaneWidth));
+        LaneWidth == s.LaneWidth && 
+        Offset == s.Offset));
     }
     public void ChangeToOneWayRoad()
     {
@@ -53,5 +52,13 @@ public class RoadConnectionSettings
         int temp = BackwardLaneCount;;
         BackwardLaneCount = ForwardLaneCount;
         ForwardLaneCount = temp;
+    }
+    public void Reset(float MedianStripWidth = 1f,float LaneWidth = 0.5f, int ForwardLaneCount = 1,int BackwardLaneCount = 1,float Offset = 0)
+    {
+        this.ForwardLaneCount = ForwardLaneCount;
+        this.BackwardLaneCount = BackwardLaneCount;
+        this.MedianStripWidth = MedianStripWidth;
+        this.LaneWidth = LaneWidth;
+        this.Offset = Offset;
     }
 }
