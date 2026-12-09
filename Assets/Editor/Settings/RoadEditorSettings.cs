@@ -8,8 +8,10 @@ public class RoadEditorSettings : ScriptableObject
     public Color MedianStripColor = Color.red;
     public Color LaneColor = Color.white;
     public Color IntersectionConnectionColor = Color.green;
-    public Color ForwardLaneColor =  Color.magenta;
+    public Color ForwardLaneColor = Color.magenta;
+    public Color SelectedForwardLaneColor =  Color.red;
     public Color BackwardLaneColor =  Color.cyan;
+    public Color SelectedBackwardLaneColor =  Color.black;
 
     [Header("Road Point")]
     public Color RoadPointColor = Color.blue;
@@ -55,17 +57,17 @@ public class RoadEditorSettings : ScriptableObject
         return colors;
     }
     public Color NextHandleColor(int index) => handleColors[index % handleColors.Length];
-    public Color GetColor(CurveType curveType)
+    public Color GetColor(CurveType curveType,bool IsSelected)
     {
         switch(curveType)
         {
             case CurveType.BackwardLane:
-                return BackwardLaneColor;
+                return IsSelected ? SelectedBackwardLaneColor : BackwardLaneColor;
             case CurveType.ForwardLane:
-                return ForwardLaneColor;
+                return IsSelected ? SelectedForwardLaneColor : ForwardLaneColor;
             case CurveType.MedianStrip:
                 return MedianStripColor;
-        }
+        }  
         return Color.white;
     }
 }

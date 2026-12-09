@@ -81,12 +81,15 @@ public static class BezierUtility
             rawOffsetPoints.Add(pos + offsetDirection * offset);
         }
         return rawOffsetPoints;
-    }
+    }  
     public static bool RemoveSelfIntersections(List<Vector3> points)
     {
+        return RemoveSelfIntersections(points,out _, out _);
+    }
+    public static bool RemoveSelfIntersections(List<Vector3> points,out int cutStart, out int cutEnd)
+    {
         int count = points.Count;
-        int cutStart = -1;
-        int cutEnd = -1;
+        cutEnd = cutStart = -1;    
         Vector3 intersectionPoint = Vector3.zero;
 
         for (int i = 0; i < count - 2; i++)
@@ -112,8 +115,6 @@ public static class BezierUtility
         }
         return false;
     }
-
-
     public static bool TryGetLineIntersection(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 intersection)
     {
         intersection = Vector3.zero;
