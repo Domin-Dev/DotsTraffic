@@ -15,8 +15,8 @@ MonoBehaviour:
   MedianStripColor: {r: 1, g: 0, b: 0, a: 1}
   LaneColor: {r: 1, g: 1, b: 1, a: 1}
   IntersectionConnectionColor: {r: 0, g: 1, b: 0, a: 1}
-  ForwardLaneColor: {r: 0.6831342, g: 0.75549775, b: 0.6882296, a: 0.21176471}
-  SelectedForwardLaneColor: {r: 0, g: 1, b: 0, a: 1}
+  ForwardLaneColor: {r: 0, g: 1, b: 0.052631617, a: 1}
+  SelectedForwardLaneColor: {r: 1, g: 0.41726118, b: 0, a: 1}
   BackwardLaneColor: {r: 0, g: 1, b: 1, a: 0.36862746}
   SelectedBackwardLaneColor: {r: 0, g: 0, b: 1, a: 1}
   RoadPointColor: {r: 0, g: 0, b: 1, a: 1}

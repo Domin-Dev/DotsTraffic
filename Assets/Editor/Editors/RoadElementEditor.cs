@@ -145,35 +145,103 @@ public class RoadElementEditor : Editor
             }
             Points.Reverse();
         }
-        public void Split()
+        public void Split(int[] rangeIndexes,Vector3?[] joinPoints,bool firstHalf = false)
         {
-            for(int i = 0; i < Points.Count; i++)
+            if(firstHalf)
             {
-                var value = Points[i];
-                if(value.JoinPoint >= 0)
-                    value.points.RemoveRange(value.JoinPoint,value.points.Count - value.JoinPoint); 
+                for(int i = 0; i < Points.Count; i++)
+                {
+                    var value = Points[i];
+                    if(value.JoinPoint >= 0)
+                    {
+                        var index = rangeIndexes[i];
+                        var newIndex = value.JoinPoint - 1;
+                        if(newIndex < index)
+                        {
+                            rangeIndexes[i] = newIndex;
+                            joinPoints[i] = value.points[newIndex];
+                        }
+                        value.points.RemoveRange(0,newIndex); 
+
+                    }
+                }
             }
+            else
+            {
+                for(int i = 0; i < Points.Count; i++)
+                {
+                    var value = Points[i];
+                    if(value.JoinPoint >= 0)
+                    {
+                        var index = rangeIndexes[i];
+                        var newIndex = value.JoinPoint;
+                        Debug.Log("new " + newIndex + " "+ index);
+                        if(value.points.Count - newIndex <= index)
+                        {
+                            rangeIndexes[i] = value.points.Count - newIndex;
+                            joinPoints[i] = value.points[newIndex];
+                        }
+
+                        if(newIndex + 1 < value.points.Count)
+                            value.points.RemoveRange(newIndex+1,value.points.Count - newIndex - 1); 
+                    }
+                }
+            }
+        }
+        public int[] GetRangeIndexes()
+        {
+            int[] indexes = new int[Points.Count];
+            for(int i = 0; i < indexes.Length; i++)
+                indexes[i] = Points[i].points.Count;
+            return indexes;
+        }
+        public void ApplyRangeIndexes(int[] rangeIndexes,Vector3?[] joinPoints)
+        {
+            int max = int.MinValue;
+            for(int i = 0; i< rangeIndexes.Length; i++)
+            {
+                int value = Points[i].points.Count - rangeIndexes[i];
+                Debug.Log("min " + value + " " + Points[i].points.Count  + " " + rangeIndexes[i]);
+                if(value > max)
+                    max = value;
+
+                                    //var point = 
+               // point.points.RemoveRange(point.points.Count - value,value);
+            //   Points[i].points.RemoveRange(0,value);
+            }
+
+            // Debug.Log(max + " min " + Points[0].points.Count);
+            for(int i = 0; i < rangeIndexes.Length; i++)            
+            {
+                var point = Points[i];
+                point.points.RemoveRange(0,max);
+                if(joinPoints[i].HasValue) point.points.Insert(0,joinPoints[i].Value);
+            } 
         }
         private void Connect(Action<List<Vector3>,List<Vector3>> connectFromTo,CurvePoints from,int indexTo)
         {
             var to = Points[indexTo];
             if(to.type != from.type && to.type == CurveType.MedianStrip)
-            {
                 to.type = from.type;
-            }
-            int joinPoint = to.points.Count + 1;
+            int joinPoint = to.points.Count;
             connectFromTo(from.points,to.points);   
             
             if(BezierUtility.RemoveSelfIntersections(to.points,out int cutStart,out int cutEnd))
             {
-                if(BezierUtility.RemoveSelfIntersections(to.points, out int cutStart2,out cutEnd))
+                if(BezierUtility.RemoveSelfIntersections(to.points, out int cutStart2,out  int cutEnd2))
                     cutStart = cutStart2;
             }
             
                 
-            
-            Debug.Log(indexTo + " " + cutStart + " " + cutEnd + "  " + from.points.Count);
-            to.JoinPoint =  cutStart >= 0 ? 2+cutStart : joinPoint;
+            if(cutStart >= 0)
+                joinPoint = joinPoint - (math.min(joinPoint,cutEnd) -cutStart) + 1;
+            to.JoinPoint = joinPoint;
+
+           Debug.Log( "tes" +indexTo + " " + cutStart + " " + cutEnd + "  " + joinPoint);
+         //  to.JoinPoint =  (cutStart >= 0  && cutStart > joinPoint) ? cutStart + 2 : joinPoint;
+
+                 Debug.Log("nowe " +  to.JoinPoint);
+         // to.JoinPoint = joinPoint;
             Points[indexTo] = to;
         }
         private int ReadNextType(int startIndex,out int nextStartIndex,out CurveType type)
@@ -391,7 +459,7 @@ public class RoadElementEditor : Editor
         {
             for(int i = 0; i < offset.count; i++)
             {
-                var offsetList = BezierUtility.GetOffsetBezier(startPoint, startHandler, endHandler, endPoint,prevStartHandler,nextEndHandler,start, 30);
+                var offsetList = BezierUtility.GetOffsetBezier(startPoint, startHandler, endHandler, endPoint,prevStartHandler,nextEndHandler,start, 40);
                 BezierUtility.RemoveSelfIntersections(offsetList);
                 connectionPoints.Add(offsetList,offset.type);
                 start += offset.leftOffset;
@@ -407,8 +475,6 @@ public class RoadElementEditor : Editor
             return;
     
         bool firstHalf, secondHalf;
-        Debug.Log(connection);
-
 
         if(prevConnection != null)
         {        
@@ -448,8 +514,13 @@ public class RoadElementEditor : Editor
             }
         }  
 
+
+
         if(secondHalf && connection.nodeB.links.Count > 2)
         {
+            int[] indexes = connectionPoints.GetRangeIndexes();
+            Vector3?[] joinPoints = new Vector3?[indexes.Length];
+
             foreach(var item in connection.nodeB.links)
             {
                 if(!(item is IntersectionConnection))
@@ -459,7 +530,6 @@ public class RoadElementEditor : Editor
                     continue;
 
 
-                Debug.Log("   ");
                 if(prevPoints.ContainsKey(item))
                 {
                     
@@ -469,10 +539,11 @@ public class RoadElementEditor : Editor
 
                     if(item.IsNodeA(connection.nodeB))
                     {
-                        points.Connect(connectionPoints,InsertReversedPoints);
-
-                        points.Split();         
-                        prevPoints.Add(item,points);
+                        // points.Connect(connectionPoints,InsertReversedPoints);
+                        //     var v = new Vector3?[indexes.Length];
+                        // var k = new int[indexes.Length]; 
+                        // points.Split(k,v,true);         
+                        // prevPoints.Add(item,points);
          
                     }
                     else
@@ -480,12 +551,13 @@ public class RoadElementEditor : Editor
                         Debug.Log("test");
                         points.Reverse();
                         points.Connect(connectionPoints,AddReversedPoints);
-                        points.Split();  
+                        points.Split(indexes,joinPoints);  
                     
                     prevPoints.Add(item,points);
                     }
                 }
             }
+            connectionPoints.ApplyRangeIndexes(indexes,joinPoints);
         }
     }
     private List<Vector3> GetFirstHalf(List<Vector3> x)
