@@ -17,12 +17,18 @@ public static class CustomEditorUtility
         button.style.height = EditorGUIUtility.singleLineHeight;
         return button;
     }
-  
+    public static void ColorField(Color color,Action func)
+    {
+        Color oldColor = GUI.contentColor;
+        GUI.contentColor = color;
+        func();
+        GUI.contentColor = oldColor;
+    }
     public static void IntSlider<T>(T[] values,string fieldName,Action<T,int> setValue,Func<T,int> getValue,int min,int max)
     {
         var oldValue = GetValue(values,getValue);
         SetValue(values,setValue,oldValue,EditorGUILayout.IntSlider(fieldName,oldValue,min,max));
-    }
+    }    
     public static void FloatField<T>(T[] values,string fieldName,Action<T,float> setValue,Func<T,float> getValue,float min = float.MinValue,float max = float.MaxValue)
     {
         var oldValue = GetValue(values,getValue);

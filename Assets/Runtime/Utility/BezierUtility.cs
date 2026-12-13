@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
@@ -51,15 +52,18 @@ public static class BezierUtility
         };
     }
     public static List<Vector3> GetOffsetBezier( Vector3 startPoint, Vector3 startHandler, Vector3 endHandler, Vector3 endPoint,
-    Vector3? prevStartHandler, Vector3? nextEndHandler, float offset, int segments = 40, float range = 1f)
+    Vector3? prevStartHandler, Vector3? nextEndHandler, float offset, int segments = 40, float range = 1f, float startOffset = 0f)
     {
         List<Vector3> rawOffsetPoints = new List<Vector3>();
         range = math.clamp(range,0,1f);
-
-        float segmentOffset = range * 1f /(float)segments;
+    
+        float segmentsRange = (int)(range * segments);
+        float segmentOffset = range * 1f /(float)segmentsRange;
+        int start = (int)Math.Ceiling(startOffset / segmentOffset);
+        segmentsRange = math.min(segments,start + segmentsRange);
         float t = 0;
 
-        for (int i = 0; i <= segments; i++) 
+        for (int i = start; i <= segmentsRange; i++) 
         {
             t = i * segmentOffset;
 
@@ -71,7 +75,7 @@ public static class BezierUtility
                 Vector3 prevTangent = (startPoint - prevStartHandler.Value).normalized;
                 tangent = (prevTangent + tangent) * 0.5f;
             }
-            else if (i == segments && nextEndHandler.HasValue && range == 1f)
+            else if (i == segmentsRange && nextEndHandler.HasValue && range == 1f)
             {
                 Vector3 nextTangent = (nextEndHandler.Value - endPoint).normalized;
                 tangent = (tangent + nextTangent) * 0.5f;

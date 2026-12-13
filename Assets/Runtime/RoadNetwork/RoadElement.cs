@@ -45,6 +45,14 @@ public class RoadElement : MonoBehaviour
             else
                 roadNode.ConnectRoad(node,roadNode,localHandle,-localHandle);  
         }
+        else if(roadNode.MainConnectionsCount == 0)
+        {
+            Vector3 localHandle = roadNode.GetAverageVector();
+            if(localHandle.sqrMagnitude < BezierUtility.epsilonSqr)
+                localHandle = Vector3.right;
+            RoadNode node = new RoadNode(roadNode.Position - localHandle * 2f);       
+            roadNode.ConnectRoad(roadNode,node,-localHandle,localHandle);  
+        }
     }  
     public void DeletePoint(RoadNode roadPoint)
     {

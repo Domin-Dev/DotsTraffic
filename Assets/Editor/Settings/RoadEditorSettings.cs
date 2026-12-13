@@ -8,10 +8,11 @@ public class RoadEditorSettings : ScriptableObject
     public Color MedianStripColor = Color.red;
     public Color LaneColor = Color.white;
     public Color IntersectionConnectionColor = Color.green;
+    [Space]
     public Color ForwardLaneColor = Color.magenta;
     public Color SelectedForwardLaneColor =  Color.red;
     public Color BackwardLaneColor =  Color.cyan;
-    public Color SelectedBackwardLaneColor =  Color.black;
+    public Color SelectedBackwardLaneColor =  Color.green;
 
     [Header("Road Point")]
     public Color RoadPointColor = Color.blue;

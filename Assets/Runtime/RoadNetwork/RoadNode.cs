@@ -26,6 +26,9 @@ public class RoadNode : ISelectable
     public Vector3 Position;
     [SerializeReference] public List<ConnectionBase> links = new ();
 
+    public int MainConnectionsCount => links.Count(x =>  x is RoadConnection);
+
+    #region Constructors
     public RoadNode(Vector3 position)
     {
         this.Position = position;
@@ -39,15 +42,16 @@ public class RoadNode : ISelectable
     {
         this.Position = roadNode.Position;
     }
-    
     public static implicit operator RoadNode(NodeVisit nodeVisit)
     {
         return nodeVisit.node;
     }
+    #endregion
     public override string ToString()
     {
         return $"[{Position}]";
     }
+    #region Connect
     public void ConnectRoad(RoadNode roadNode)
     {
         Connect(new RoadConnection(this,roadNode));
@@ -67,6 +71,8 @@ public class RoadNode : ISelectable
         if(!roadNode.links.Any(x => x.Contains(this)))
             roadNode.links.Add(roadConnection);
     }
+    #endregion
+    #region GetConnections
     public bool TryGetRoadConnectionsAB(out RoadConnection A,out RoadConnection B)
     {
         A = default;
@@ -102,8 +108,13 @@ public class RoadNode : ISelectable
     {
         return links.Where(x => x is RoadConnection).Cast<RoadConnection>().ToArray();
     }
-
-    
+    public ConnectionBase GetNextConnection(params ConnectionBase[] ignore)
+    {
+        if(ignore == null) return links.FirstOrDefault();
+        return links.FirstOrDefault(x => !ignore.Contains(x));
+    }
+    #endregion
+    #region Visit
     public void VisitFirstLeaf(Action<RoadNode> action)
     {
         Visit((visited,stack,node) =>
@@ -160,6 +171,7 @@ public class RoadNode : ISelectable
             return false;
         });
     }
+    #endregion
     public void SwitchConnections(RoadNode newNode = null)
     {
         foreach(var link in links)
@@ -191,10 +203,14 @@ public class RoadNode : ISelectable
             node.links.Remove(element);
         }
     }
-    public ConnectionBase GetNextConnection(params ConnectionBase[] ignore)
+    public Vector3 GetAverageVector()
     {
-        if(ignore == null) return links.FirstOrDefault();
-        return links.FirstOrDefault(x => !ignore.Contains(x));
+        if(links.Count == 0) return default;
+        Vector3 averageVector = links[0].GetLocalHandle(this);
+        for(int i = 1; i < links.Count; i++)
+            averageVector += links[i].GetLocalHandle(this); 
+        averageVector /= links.Count;
+        return averageVector;
     }
     private void Visit(Func<HashSet<RoadNode>,Stack<NodeVisit>,NodeVisit,bool> action)
     {
