@@ -450,8 +450,8 @@ MonoBehaviour:
     - rid: 3186504742842925147
       type: {class: IntersectionConnection, ns: , asm: Assembly-CSharp}
       data:
-        LocalHandleA: {x: -6.4908676, y: -0.25722504, z: -31.819035}
-        LocalHandleB: {x: 7.7736816, y: -6.7090683, z: -24.342438}
+        LocalHandleA: {x: -24.790888, y: 0, z: 64.15099}
+        LocalHandleB: {x: 48.55081, y: -6.7090683, z: -34.90613}
         nodeA:
           rid: 3186504742842925149
         nodeB:
@@ -459,8 +459,8 @@ MonoBehaviour:
     - rid: 3186504742842925148
       type: {class: IntersectionConnection, ns: , asm: Assembly-CSharp}
       data:
-        LocalHandleA: {x: -22.337982, y: 0, z: 43.713875}
-        LocalHandleB: {x: -21.140535, y: 0, z: -15.192566}
+        LocalHandleA: {x: 28.721947, y: 0, z: 59.60746}
+        LocalHandleB: {x: -2.4999237, y: 0, z: -71.72349}
         nodeA:
           rid: 3186504742842925146
         nodeB:
@@ -476,7 +476,7 @@ MonoBehaviour:
     - rid: 3186504742842925150
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: -27.251757, y: -0.054576874, z: 183.89497}
+        Position: {x: -6.0376773, y: 0, z: 154.22716}
         links:
         - rid: 3186504742842925152
         - rid: 3186504742842925148
@@ -484,8 +484,8 @@ MonoBehaviour:
     - rid: 3186504742842925152
       type: {class: IntersectionConnection, ns: , asm: Assembly-CSharp}
       data:
-        LocalHandleA: {x: -42.263123, y: 0.25722504, z: 66.37803}
-        LocalHandleB: {x: 20.407883, y: 0, z: -46.87256}
+        LocalHandleA: {x: 8.613613, y: 0, z: 72.71575}
+        LocalHandleB: {x: -1.7413731, y: 0, z: -62.525658}
         nodeA:
           rid: 3186504742842925149
         nodeB:
@@ -945,7 +945,7 @@ MonoBehaviour:
       type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
       data:
         LocalHandleA: {x: -1, y: 0, z: 0}
-        LocalHandleB: {x: 34.09153, y: 0, z: 53.256855}
+        LocalHandleB: {x: 65.025055, y: 0, z: 92.19038}
         nodeA:
           rid: 3186504813178257474
         nodeB:
@@ -981,7 +981,7 @@ MonoBehaviour:
       type: {class: RoadConnection, ns: , asm: Assembly-CSharp}
       data:
         LocalHandleA: {x: -19.877232, y: -0, z: 16.553452}
-        LocalHandleB: {x: 19.877232, y: 0, z: -16.553452}
+        LocalHandleB: {x: -17.52163, y: 0, z: -113.21116}
         nodeA:
           rid: 3186504813178257478
         nodeB:
@@ -991,7 +991,7 @@ MonoBehaviour:
     - rid: 3186504848341729347
       type: {class: RoadNode, ns: , asm: Assembly-CSharp}
       data:
-        Position: {x: -105.59086, y: 0, z: -39.8563}
+        Position: {x: -124.66111, y: 0, z: 84.31242}
         links:
         - rid: 3186504848341729346
 --- !u!1 &1758821708

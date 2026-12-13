@@ -21,8 +21,8 @@ MonoBehaviour:
   SelectedBackwardLaneColor: {r: 0, g: 1, b: 0, a: 1}
   RoadPointColor: {r: 0, g: 0, b: 1, a: 1}
   SelectedRoadPointColor: {r: 0, g: 1, b: 1, a: 1}
-  RoadPointSize: 0.4
-  DirectionArrowSize: 0.4
+  RoadPointSize: 0.29
+  DirectionArrowSize: 0.316
   DirectionArrowOffset: 2
   OverrideConnectionPointColor: {r: 0.4, g: 0, b: 0, a: 1}
   ConnectionPointColor: {r: 1, g: 0, b: 0, a: 1}

@@ -68,10 +68,10 @@ public class RoadElementEditor : Editor
 
             while(startIndex2 >= 0)
             {
-                if(type == type2)
+                if(type.Compare(type2))
                 {
                     int diff = count2 - count;
-                    if(type == CurveType.BackwardLane)
+                    if(type == CurveType.BackwardLane || type2 == CurveType.BackwardLane)
                     {
                         int min = math.min(count + oneWayValue2,count2 + oneWayValue);
                         for (int i = 0; i < min; i++)
@@ -101,7 +101,7 @@ public class RoadElementEditor : Editor
                 }
                 else 
                 {
-                    if(type > type2)
+                    if(type.Greater(type2))
                     {
                         for (int i = 0; i < count2; i++)
                             toAdd.Add((startIndex,connection.Points[startIndex2 + i]));
@@ -441,7 +441,7 @@ public class RoadElementEditor : Editor
         if(nextConnection != null)
             nextEndHandler = road.transform.TransformPoint(nextConnection.GetWorldHandle(second));
 
-        var offsets = settings.GetOffsets(
+        var offsets = settings.GetOffsets<T>(
             // nextMain == null ? int.MaxValue : nextMain.GetSettings(road).ForwardLaneCount,
             // prevMain == null ? int.MaxValue : prevMain.GetSettings(road).BackwardLaneCount
             );
@@ -529,7 +529,7 @@ public class RoadElementEditor : Editor
 
                 connectionCuvers.Add((points,item));
                 Debug.Log(item);
-                
+
                 if(!first)
                     points.Reverse();
                 points.Connect(connectionPoints,InsertPoints);

@@ -68,6 +68,8 @@ public class RoadEditorSettings : ScriptableObject
                 return IsSelected ? SelectedForwardLaneColor : ForwardLaneColor;
             case CurveType.MedianStrip:
                 return MedianStripColor;
+            case CurveType.IntersectionLane: 
+                return IntersectionConnectionColor;
         }  
         return Color.white;
     }
