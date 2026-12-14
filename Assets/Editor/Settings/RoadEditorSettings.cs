@@ -7,12 +7,15 @@ public class RoadEditorSettings : ScriptableObject
     [Header("Road")]
     public Color MedianStripColor = Color.red;
     public Color LaneColor = Color.white;
-    public Color IntersectionConnectionColor = Color.green;
     [Space]
-    public Color ForwardLaneColor = Color.magenta;
-    public Color SelectedForwardLaneColor =  Color.red;
-    public Color BackwardLaneColor =  Color.cyan;
-    public Color SelectedBackwardLaneColor =  Color.green;
+    public Color IntersectionConnectionColor = new Color(0,1,0,0.5f);
+    public Color SelectedIntersectionConnectionColor = Color.cyan;
+    [Space]
+    public Color ForwardLaneColor = new Color(1,0,1,0.5f);
+    public Color SelectedForwardLaneColor =  Color.yellow;
+    [Space]
+    public Color BackwardLaneColor = new Color(0,0,1,0.5f);
+    public Color SelectedBackwardLaneColor =  Color.cyan;
 
     [Header("Road Point")]
     public Color RoadPointColor = Color.blue;
@@ -26,7 +29,7 @@ public class RoadEditorSettings : ScriptableObject
     [Header("Connection Point")]
     public Color OverrideConnectionPointColor = new Color(0.4f,0,0);
     public Color ConnectionPointColor = Color.red;
-    public Color SelectedConnectionPointColor = Color.magenta;
+    public Color SelectedConnectionPointColor = Color.cyan;
     [Range(0.1f,2f)] public float ConnectionPointSize = 0.2f;
     [Header("Handles")]
     public Color[] handleColors = GenerateColors(10,1f,0.8f);
@@ -69,7 +72,7 @@ public class RoadEditorSettings : ScriptableObject
             case CurveType.MedianStrip:
                 return MedianStripColor;
             case CurveType.IntersectionLane: 
-                return IntersectionConnectionColor;
+                return IsSelected ? SelectedIntersectionConnectionColor : IntersectionConnectionColor;
         }  
         return Color.white;
     }

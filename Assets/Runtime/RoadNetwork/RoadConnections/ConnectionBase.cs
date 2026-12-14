@@ -27,7 +27,7 @@ public abstract class ConnectionBase : ISelectable
     }
     public override string ToString()
     {
-        return $"A:{nodeA},B:{nodeB}";
+        return $"{nodeA} <=> {nodeB}";
     }
     public Vector3 GetLocalHandle(RoadNode node)
     {

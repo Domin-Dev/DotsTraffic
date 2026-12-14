@@ -14,19 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MedianStripColor: {r: 1, g: 0, b: 0, a: 1}
   LaneColor: {r: 1, g: 1, b: 1, a: 1}
-  IntersectionConnectionColor: {r: 0, g: 1, b: 0, a: 1}
-  ForwardLaneColor: {r: 1, g: 0, b: 1, a: 0.26666668}
-  SelectedForwardLaneColor: {r: 1, g: 0, b: 0, a: 1}
-  BackwardLaneColor: {r: 0, g: 1, b: 1, a: 0.39215687}
-  SelectedBackwardLaneColor: {r: 0, g: 1, b: 0, a: 1}
+  IntersectionConnectionColor: {r: 0, g: 1, b: 0, a: 0.44705883}
+  SelectedIntersectionConnectionColor: {r: 0, g: 1, b: 1, a: 1}
+  ForwardLaneColor: {r: 1, g: 0, b: 1, a: 0.4509804}
+  SelectedForwardLaneColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  BackwardLaneColor: {r: 0, g: 0, b: 1, a: 0.5}
+  SelectedBackwardLaneColor: {r: 0, g: 1, b: 1, a: 1}
   RoadPointColor: {r: 0, g: 0, b: 1, a: 1}
   SelectedRoadPointColor: {r: 0, g: 1, b: 1, a: 1}
-  RoadPointSize: 0.29
-  DirectionArrowSize: 0.316
+  RoadPointSize: 0.4
+  DirectionArrowSize: 0.4
   DirectionArrowOffset: 2
   OverrideConnectionPointColor: {r: 0.4, g: 0, b: 0, a: 1}
   ConnectionPointColor: {r: 1, g: 0, b: 0, a: 1}
-  SelectedConnectionPointColor: {r: 1, g: 0, b: 1, a: 1}
+  SelectedConnectionPointColor: {r: 0, g: 1, b: 1, a: 1}
   ConnectionPointSize: 0.2
   handleColors:
   - {r: 0.8, g: 0, b: 0, a: 1}

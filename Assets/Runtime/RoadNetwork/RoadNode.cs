@@ -25,7 +25,6 @@ public class RoadNode : ISelectable
     }
     public Vector3 Position;
     [SerializeReference] public List<ConnectionBase> links = new ();
-
     public int MainConnectionsCount => links.Count(x =>  x is RoadConnection);
 
     #region Constructors
@@ -49,7 +48,7 @@ public class RoadNode : ISelectable
     #endregion
     public override string ToString()
     {
-        return $"[{Position}]";
+        return $"Node {Position}";
     }
     #region Connect
     public void ConnectRoad(RoadNode roadNode)
@@ -153,6 +152,15 @@ public class RoadNode : ISelectable
                 }
             }
             return false;
+        });
+    }     
+    public void VisitEdges<T>(Action<T> action) where T : ConnectionBase
+    {
+        VisitEdges((connection) =>
+        {
+            T value = connection as T;
+            if(value != null)
+                action.Invoke(value);
         });
     }    
     public void VisitEdges(Action<ConnectionBase,ConnectionBase> action)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Codice.Client.Common.TreeGrouper;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -33,20 +34,20 @@ public class RoadElementEditor : Editor
     }
     private class ConnectionCuvers
     {
-        public List<CurvePoints> Points = new ();
+        public List<CurvePoints> cuvers = new ();
         public ConnectionCuvers(){}
         public ConnectionCuvers(ConnectionCuvers connection, Func<List<Vector3>,List<Vector3>> selector)
         {
-            foreach(var p in connection.Points)
-                Points.Add((selector(p.points),p.type));
+            foreach(var p in connection.cuvers)
+                cuvers.Add((selector(p.points),p.type));
         }
         public void Add(List<Vector3> points,CurveType type)
         {
-            Points.Add((points,type));   
+            cuvers.Add((points,type));   
         } 
         public void Connect(ConnectionCuvers connection, Action<List<Vector3>,List<Vector3>> connectFromTo)
         {      
-            if(connection.Points.Count == 0) return; 
+            if(connection.cuvers.Count == 0) return; 
 
             int startIndex = 0;
             int startIndex2 = 0;
@@ -75,23 +76,23 @@ public class RoadElementEditor : Editor
                     {
                         int min = math.min(count + oneWayValue2,count2 + oneWayValue);
                         for (int i = 0; i < min; i++)
-                            Connect(connectFromTo,connection.Points[startIndex2 + i - oneWayValue],startIndex + i - oneWayValue2);  
+                            Connect(connectFromTo,connection.cuvers[startIndex2 + i - oneWayValue],startIndex + i - oneWayValue2);  
 
                         for (int i = 0; i < diff + oneWayValue - oneWayValue2; i++)
                         {
-                            var temp = connection.Points[startIndex2 + min + i - oneWayValue];
-                            Points.Insert(startIndex,(temp.points,temp.type));
+                            var temp = connection.cuvers[startIndex2 + min + i - oneWayValue];
+                            cuvers.Insert(startIndex,(temp.points,temp.type));
                         }
                     }
                     else
                     {   
                         for (int i = 1 ; i < math.min(count + oneWayValue2,count2 + oneWayValue) + 1; i++)
-                            Connect(connectFromTo,connection.Points[startIndex2 + count2 - i + oneWayValue],startIndex + count - i + oneWayValue2);   
+                            Connect(connectFromTo,connection.cuvers[startIndex2 + count2 - i + oneWayValue],startIndex + count - i + oneWayValue2);   
 
                         for (int i = 0; i < diff + oneWayValue - oneWayValue2; i++)
                         {
-                            var temp = connection.Points[startIndex2 + i ];
-                            Points.Insert(startIndex,(temp.points,temp.type));
+                            var temp = connection.cuvers[startIndex2 + i ];
+                            cuvers.Insert(startIndex,(temp.points,temp.type));
                         }
                     }
                     startIndex = next;
@@ -104,7 +105,7 @@ public class RoadElementEditor : Editor
                     if(type.Greater(type2))
                     {
                         for (int i = 0; i < count2; i++)
-                            toAdd.Add((startIndex,connection.Points[startIndex2 + i]));
+                            toAdd.Add((startIndex,connection.cuvers[startIndex2 + i]));
                         startIndex2 = next2;
                         count2 = connection.ReadNextType(startIndex2,out next2, out type2);
                     } 
@@ -114,10 +115,10 @@ public class RoadElementEditor : Editor
                         count = ReadNextType(startIndex,out next, out type);
                         if(startIndex < 0)
                         {
-                            for (int i = startIndex2; i < connection.Points.Count; i++)
+                            for (int i = startIndex2; i < connection.cuvers.Count; i++)
                             {
-                                var temp = connection.Points[i];
-                                Points.Add((temp.points,temp.type));
+                                var temp = connection.cuvers[i];
+                                cuvers.Add((temp.points,temp.type));
                             }
                             break;
                         }
@@ -126,33 +127,20 @@ public class RoadElementEditor : Editor
             }
 
             foreach(var item in toAdd)
-                Points.Insert(item.index,(item.points.points,item.points.type));
+                cuvers.Insert(item.index,(item.points.points,item.points.type));
         } 
-        public void Reverse(bool ReversePoints = true)
+        public void ReverseCuvers() => cuvers.Reverse();  
+        public void ReversePoints()
         {
-            for(int i = 0; i < Points.Count; i++)
-            {
-                var value = Points[i];
-                if(ReversePoints) value.points.Reverse();
-
-                if(value.type == CurveType.MedianStrip)
-                    continue;
-                
-                if(value.type == CurveType.ForwardLane)
-                    value.type = CurveType.BackwardLane;                
-                else if(value.type == CurveType.BackwardLane)
-                    value.type = CurveType.ForwardLane;
-
-                Points[i] = value;
-            }
-            Points.Reverse();
-            
+            for(int i = 0; i < cuvers.Count; i++)
+                cuvers[i].points.Reverse();
         }
+        
         public void GetRangeIndexes(int[] rangeIndexes)
         {
-            for(int i = 0; i < Points.Count; i++)
+            for(int i = 0; i < cuvers.Count; i++)
             {
-                var value = Points[i];
+                var value = cuvers[i];
                 var newIndex = value.JoinPoint;
                 if(newIndex >= 0)
                 {
@@ -164,25 +152,29 @@ public class RoadElementEditor : Editor
         }
         public int[] GetRangeIndexes()
         {
-            int[] indexes = new int[Points.Count];
+            int[] indexes = new int[cuvers.Count];
             for(int i = 0; i < indexes.Length; i++)
-                indexes[i] = Points[i].points.Count;
+                indexes[i] = cuvers[i].points.Count;
             return indexes;
         }
         public void Split(int[] rangeIndexes, bool firstHalf = false)
         {
             if(firstHalf)
             {
-                for(int i = 0; i < Points.Count; i++)
+                for(int i = 0; i < cuvers.Count; i++)
                 {
                     int index = rangeIndexes[i]-1;
-                    Points[i].points.RemoveRange(Points[i].points.Count-index,index); 
+                    if(cuvers[i].points.Count > rangeIndexes[i]-1)
+                        cuvers[i].points.RemoveRange(cuvers[i].points.Count-index,index); 
                 }
             }
             else
             {
-                for(int i = 0; i < Points.Count; i++)
-                    Points[i].points.RemoveRange(0,rangeIndexes[i]-1); 
+                for(int i = 0; i < cuvers.Count; i++)
+                {
+                    if(cuvers[i].points.Count > rangeIndexes[i]-1)
+                        cuvers[i].points.RemoveRange(0,rangeIndexes[i]-1); 
+                }
             }
         }
         public void ApplyRangeIndexes(int[] rangeIndexes,bool firstHalf = false)
@@ -190,8 +182,8 @@ public class RoadElementEditor : Editor
             int max = int.MinValue;
             for(int i = 0; i< rangeIndexes.Length; i++)
             {
-                int value = Points[i].points.Count - rangeIndexes[i];
-                Debug.Log("min " + value + " " + Points[i].points.Count  + " " + rangeIndexes[i]);
+                int value = cuvers[i].points.Count - rangeIndexes[i];
+                Debug.Log("min " + value + " " + cuvers[i].points.Count  + " " + rangeIndexes[i]);
                 if(value > max)
                     max = value;
             }
@@ -201,7 +193,7 @@ public class RoadElementEditor : Editor
             {
                 for(int i = 0; i < rangeIndexes.Length; i++)            
                 {
-                    var point = Points[i];
+                    var point = cuvers[i];
                     point.points.RemoveRange(0,max);
                     rangeIndexes[i] = point.points.Count;
                 } 
@@ -210,7 +202,7 @@ public class RoadElementEditor : Editor
             {
                 for(int i = 0; i < rangeIndexes.Length; i++)            
                 {
-                    var point = Points[i];
+                    var point = cuvers[i];
                     point.points.RemoveRange(point.points.Count - max,max);
                     rangeIndexes[i] = point.points.Count;
                 }                  
@@ -218,7 +210,7 @@ public class RoadElementEditor : Editor
         }
         private void Connect(Action<List<Vector3>,List<Vector3>> connectFromTo,CurvePoints from,int indexTo)
         {
-            var to = Points[indexTo];
+            var to = cuvers[indexTo];
             if(to.type != from.type && to.type == CurveType.MedianStrip)
                 to.type = from.type;
             int joinPoint = from.points.Count;
@@ -235,22 +227,22 @@ public class RoadElementEditor : Editor
             to.JoinPoint = joinPoint;
 
             Debug.Log( "tes" +indexTo + " " + cutStart + " " + cutEnd + "  " + joinPoint);
-            Points[indexTo] = to;
+            cuvers[indexTo] = to;
         }
         private int ReadNextType(int startIndex,out int nextStartIndex,out CurveType type)
         {
             nextStartIndex = -1;
-            if(startIndex < 0 || startIndex >= Points.Count) 
+            if(startIndex < 0 || startIndex >= cuvers.Count) 
             {
                 type = default;
                 return -1;
             }
-            type = Points[startIndex].type;    
+            type = cuvers[startIndex].type;    
             int counter = 1;
 
-            for(int i = startIndex + 1; i < Points.Count; i++)
+            for(int i = startIndex + 1; i < cuvers.Count; i++)
             {
-                if(type != Points[i].type)
+                if(type != cuvers[i].type)
                 {
                     nextStartIndex = i;
                     break;
@@ -261,10 +253,10 @@ public class RoadElementEditor : Editor
         }
         private bool IsOneWay()
         {
-            if(Points.Count == 0) return false;
-            var type = Points[0].type;
-            for(int i = 1; i < Points.Count; i++)
-                if(type != Points[i].type) return false;
+            if(cuvers.Count == 0) return false;
+            var type = cuvers[0].type;
+            for(int i = 1; i < cuvers.Count; i++)
+                if(type != cuvers[i].type) return false;
             return true;
         }
     }
@@ -280,6 +272,7 @@ public class RoadElementEditor : Editor
     private static bool showNodeHandles = true;
     private static bool showDirectionArrows = true;
     private static bool showConnections = true;
+    private static bool showIntersectionHandles = true;
     #endregion
 
     #region Selected
@@ -359,7 +352,7 @@ public class RoadElementEditor : Editor
             {
                 bool IsSelected = selectedObjects.Contains(i.Key);
                // if(!IsSelected) continue;
-                foreach(var p in i.Value.Points)
+                foreach(var p in i.Value.cuvers)
                 {
                     Handles.color = roadEditorSettings.GetColor(p.type,IsSelected);
                     Handles.DrawAAPolyLine(p.points.ToArray());
@@ -369,8 +362,21 @@ public class RoadElementEditor : Editor
         if(showConnectionHandles)
             road.rootNode.VisitEdges((ConnectionBase connection) => { DrawConnectionHandlers(connection);});
 
+        if(showIntersectionHandles)
+        {
+            List<RoadIntersection> intersections = new List<RoadIntersection>();
+            road.rootNode.VisitEdges((IntersectionConnection connection) => 
+            { 
+                if(!intersections.Contains(connection.intersection)) 
+                {
+                    DrawIntersectionConnection(connection.intersection);
+                    intersections.Add(connection.intersection);
+                }
+            });
+        }
+
         if(showNodeHandles) 
-            road.rootNode.VisitNodes((RoadNode node) => {if(node != road.rootNode) DrawNodeHandles(node);});        
+            road.rootNode.VisitNodes((RoadNode node) => { if(road.rootNode != node) DrawNodeHandles(node);});        
             
         if(showDirectionArrows) 
             road.rootNode.VisitNodes((RoadNode node) => {DrawDirectionArrows(node);});
@@ -452,7 +458,7 @@ public class RoadElementEditor : Editor
         {
             for(int i = 0; i < offset.count; i++)
             {
-                var offsetList = BezierUtility.GetOffsetBezier(startPoint, startHandler, endHandler, endPoint,prevStartHandler,nextEndHandler,start, 30,range,startOffset);
+                var offsetList = BezierUtility.GetOffsetBezier(startPoint, startHandler, endHandler, endPoint,prevStartHandler,nextEndHandler,start, 25,range,startOffset);
                 BezierUtility.RemoveSelfIntersections(offsetList);
                 connectionPoints.Add(offsetList,offset.type);
                 start += offset.leftOffset;
@@ -520,65 +526,61 @@ public class RoadElementEditor : Editor
                 if(!(item is IntersectionConnection))
                     continue;
 
-
                 bool first = item.IsNodeA(connection.nodeB);
-
                 if(!TryGetConnectionPoints<IntersectionConnection>(item,out var points,out var prev,out var next,0.5f,first ? 0 : 0.5f))
                     continue;
-
 
                 connectionCuvers.Add((points,item));
                 Debug.Log(item);
 
                 if(!first)
-                    points.Reverse();
+                {
+                    points.ReverseCuvers();
+                    points.ReversePoints();
+                }
+                              
                 points.Connect(connectionPoints,InsertPoints);
                 points.GetRangeIndexes(indexes);  
-
-                if(prevPoints.ContainsKey(item))
-                {
-                    
-                }
-                else
-                {
-                    prevPoints.Add(item,points);
-                }
             }
 
             connectionPoints.ApplyRangeIndexes(indexes,false);
             foreach(var item in connectionCuvers)
             {
                 item.points.Split(indexes,false);  
+                bool IsNodeA = item.connection.IsNodeA(connection.nodeB);
+                if(!IsNodeA)
+                {
+                    item.points.ReverseCuvers();
+                    item.points.ReversePoints();                
+                }
+
                 if(prevPoints.ContainsKey(item.connection))
                 {
-                    if(item.connection.IsNodeA(connection.nodeB))
+                    if(IsNodeA)
                     {
-                        item.points.Reverse();
-                        prevPoints[item.connection].Connect(item.points,AddPoints);
+                        prevPoints[item.connection].Connect(item.points,InsertPoints);
                     }
                     else
                     {
-                   //     item.points.Reverse();
-                        prevPoints[item.connection].Connect(item.points,AddReversedPoints);
+                      //  item.points.ReverseCuvers();
+                        prevPoints[item.connection].Connect(item.points,AddPoints);
                     }
-                    
                 }
                 else
                 {
+                                 //         item.points.ReverseCuvers();
                     prevPoints.Add(item.connection,item.points);
                 }
             }  
         }
 
         
-
+        connectionCuvers.Clear();
 
         if(connection.nodeA.links.Count > 2)
         {
             int[] indexes = connectionPoints.GetRangeIndexes();
-
-            for(int i = 0; i < connectionPoints.Points.Count; i++)
-                connectionPoints.Points[i].points.Reverse();
+            connectionPoints.ReversePoints();
 
             foreach(var item in connection.nodeA.links)
             {
@@ -597,17 +599,12 @@ public class RoadElementEditor : Editor
 
                 connectionCuvers.Add((points,item));
 
-                if(!first)
-                   points.Reverse(false);
+                if(first)
+                    points.ReversePoints();
                 else
-                    for(int i = 0; i < points.Points.Count; i++)
-                        points.Points[i].points.Reverse();
+                    points.ReverseCuvers();
+                    
                 
-
-
-
-
-
                 points.Connect(connectionPoints,InsertPoints);
                 points.GetRangeIndexes(indexes);  
 
@@ -617,19 +614,18 @@ public class RoadElementEditor : Editor
             foreach(var item in connectionCuvers)
             {
                 item.points.Split(indexes);  
+                bool IsNodeB = item.connection.IsNodeB(connection.nodeA);
+                if(IsNodeB)
+                    item.points.ReversePoints();
+                else
+                    item.points.ReverseCuvers();
+
                 if(prevPoints.ContainsKey(item.connection))
                 {
                     if(item.connection.IsNodeA(connection.nodeA))
-                    {
-                        item.points.Reverse();
-                        prevPoints[item.connection].Connect(item.points,AddPoints);
-                    }
+                        prevPoints[item.connection].Connect(item.points,InsertPoints);
                     else
-                    {
-    
-                        prevPoints[item.connection].Connect(item.points,AddReversedPoints);
-                    }
-                    
+                        prevPoints[item.connection].Connect(item.points,AddPoints);
                 }
                 else
                 {
@@ -637,8 +633,7 @@ public class RoadElementEditor : Editor
                 }
             }
 
-            for(int i = 0; i < connectionPoints.Points.Count; i++)
-                connectionPoints.Points[i].points.Reverse();
+            connectionPoints.ReversePoints();
         }
     }
     private List<Vector3> GetFirstHalf(List<Vector3> x)
@@ -673,6 +668,7 @@ public class RoadElementEditor : Editor
     }
    
    
+
     private void DrawNodeHandles(RoadNode node)
     {    
         Vector3 worldPoint = road.transform.TransformPoint(node.Position);
@@ -787,6 +783,24 @@ public class RoadElementEditor : Editor
         }
         
     }
+    private void DrawIntersectionConnection(RoadIntersection roadIntersection)
+    {        
+        Vector3 worldPoint = road.transform.TransformPoint(roadIntersection.GetPosition());
+        float size = HandleUtility.GetHandleSize(worldPoint) * roadEditorSettings.ConnectionPointSize;
+
+
+        if(selectedObjects.Contains(roadIntersection))
+        {
+            
+        }
+        else
+        {
+            if(Handles.Button(worldPoint, Quaternion.identity, size,size, Handles.SphereHandleCap))
+            {
+                
+            }
+        }
+    }
     private void RebuildGraph()
     {
         graph.Clear();
@@ -800,6 +814,9 @@ public class RoadElementEditor : Editor
         RoadElement road = (RoadElement)target;
         DrawEditorOptions();
         DrawProperties();
+
+        EditorGUILayout.Separator();
+        EditorGUILayout.Separator();
 
         if (CustomEditorUtility.SingleLineButton("Add Point",CustomEditorIcons.Add))
             RecordAction(road,"Add road point",road.AddPoint);
@@ -821,11 +838,14 @@ public class RoadElementEditor : Editor
         if(CustomEditorUtility.SingleLineButton("Apply to all connections",CustomEditorIcons.ProjectToSurface))
             RecordAction(road,"Apply to all connections",road.ApplyToAllConnections);        
         EditorGUILayout.EndVertical();
+          
+        if(IsSelected)
+        {
+            if(connectionSettings)
+                DrawConnectionSettings(connections,isNull);
+            DrawSelectedObjects();
+        }
         
-
-        if(connectionSettings)
-            DrawConnectionSettings(connections,isNull);
-
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RegisterCompleteObjectUndo(road,"Value Changed");
@@ -930,24 +950,107 @@ public class RoadElementEditor : Editor
     }      
     private void DrawEditorOptions()
     {
+
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
         EditorGUILayout.LabelField(new GUIContent("Visibility Settings",CustomEditorIcons.Visibility),EditorStyles.boldLabel);
         GUIStyle toggleButton = new GUIStyle(GUI.skin.button);
 
+        EditorGUI.BeginChangeCheck(); 
         EditorGUILayout.BeginHorizontal();
-        EditorGUI.BeginChangeCheck();
-        showPositionHandle = GUILayout.Toggle(showPositionHandle,"Position Handle",toggleButton);
-        showConnectionHandles = GUILayout.Toggle(showConnectionHandles,"Connection Handles",toggleButton);
-        showNodeHandles = GUILayout.Toggle(showNodeHandles,"Node Handles",toggleButton);
-        showDirectionArrows = GUILayout.Toggle(showDirectionArrows,"Direction Arrows",toggleButton);
-        showConnections = GUILayout.Toggle(showConnections,"Connections",toggleButton);
-        if(EditorGUI.EndChangeCheck())
-            SceneView.RepaintAll();
+        float width = EditorGUIUtility.currentViewWidth / 3f;
+        width -= toggleButton.margin.horizontal * 2;
+
+        showPositionHandle = GUILayout.Toggle(showPositionHandle,"Position Handle",toggleButton,GUILayout.Width(width));
+        showConnectionHandles = GUILayout.Toggle(showConnectionHandles,"Connection Handles",toggleButton,GUILayout.Width(width));
+        showNodeHandles = GUILayout.Toggle(showNodeHandles,"Node Handles",toggleButton,GUILayout.Width(width));
         EditorGUILayout.EndHorizontal();
+       
+        EditorGUILayout.BeginHorizontal();
+        showDirectionArrows = GUILayout.Toggle(showDirectionArrows,"Direction Arrows",toggleButton,GUILayout.Width(width));
+        showConnections = GUILayout.Toggle(showConnections,"Connections",toggleButton,GUILayout.Width(width));
+        showIntersectionHandles = GUILayout.Toggle(showIntersectionHandles,"Intersection Handles",toggleButton,GUILayout.Width(width));
+        EditorGUILayout.EndHorizontal();
+
+        if(EditorGUI.EndChangeCheck())
+            SceneView.RepaintAll();;
 
         EditorGUILayout.EndVertical();
         EditorGUILayout.Separator();
     }
+    private void DrawSelectedObjects()
+    {
+        
+        EditorGUILayout.Separator();
+        EditorGUILayout.Separator();
+        
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+        EditorGUILayout.LabelField(new GUIContent($"Selected Object{(selectedObjects.Count > 1 ? $"s ({selectedObjects.Count})" : "")}",CustomEditorIcons.Settings),EditorStyles.boldLabel);
+        if(selectedObjects[0] as ConnectionBase != null)
+            DrawSelectedConnections();
+        else if(selectedObjects[0] as RoadNode != null)
+            DrawSelectedNodes();
+        
+        EditorGUILayout.EndVertical();
+    
+    }
+
+    private void DrawSelectedConnections()
+    {
+        EditorGUILayout.LabelField(new GUIContent($"Connections:"));
+        ISelectable newObject = null;
+        foreach(var i in selectedObjects.Cast<ConnectionBase>())
+        {
+            EditorGUILayout.BeginHorizontal();
+
+            var content = new GUIContent("from");
+            float width = EditorStyles.textField.CalcSize(content).x;
+            EditorGUILayout.LabelField(content,GUILayout.Width(width));
+            
+            if(GUILayout.Button(new GUIContent(i.nodeA.ToString())))
+            {
+                newObject = i.nodeA;
+                break;
+            }     
+
+            content = new GUIContent("to");
+            width = EditorStyles.textField.CalcSize(content).x;
+            EditorGUILayout.LabelField(content,GUILayout.Width(width));             
+
+            if(GUILayout.Button(new GUIContent(i.nodeB.ToString())))
+            {
+                newObject = i.nodeB;
+                break;
+            }  
+            
+            EditorGUILayout.EndHorizontal();
+        }
+
+        if(newObject != null)
+            SelectObject(newObject);     
+    }    
+    
+    private void DrawSelectedNodes()
+    {
+        EditorGUILayout.LabelField(new GUIContent($"Nodes:"));
+        ISelectable newObject = null;
+        foreach(var node in selectedObjects.Cast<RoadNode>())
+        {
+            EditorGUILayout.LabelField(new GUIContent($"\t{node.ToString()} , Connections:"));
+            foreach(var i in node.links)
+            {
+                if(GUILayout.Button(new GUIContent(i.ToString())))
+                {
+                    newObject = i;
+                    break;
+                }     
+            }
+            if(newObject != null) break;
+        }
+        if(newObject != null)
+            SelectObject(newObject); 
+    }
+    
+    
     #endregion
 
     #region Selection
@@ -968,18 +1071,19 @@ public class RoadElementEditor : Editor
             selectedObjects.Clear();
             selectedType = newType;
         }
-        selectedObjects.Add(obj);
+        if(!selectedObjects.Contains(obj))
+            selectedObjects.Add(obj);
         UpdateSelection();
         Repaint();
     }
-    private void Deselect()
+    private static void Deselect()
     {
         selectedObjects.Clear();
         selectedType = null;
         UpdateSelection();
-        EditorUtility.SetDirty(target);
+        EditorUtility.SetDirty(road);
     }
-    private void UpdateSelection()
+    private static void UpdateSelection()
     {
         OnSelectionChanged?.Invoke(selectedObjects,selectedType);
     }
@@ -1056,7 +1160,7 @@ public class RoadElementEditor : Editor
     {
         DuplicatePoint(selected as RoadNode);
     }
-    private void RecordAction(RoadElement roadElement,string actionName, Action action)
+    private static void RecordAction(RoadElement roadElement,string actionName, Action action)
     {
         Undo.RegisterCompleteObjectUndo(roadElement, actionName);
         action();
@@ -1085,8 +1189,14 @@ public class RoadElementEditor : Editor
     [Shortcut("TrafficTools/CreateIntersection",typeof(SceneView), KeyCode.E, ShortcutModifiers.Control)]
     private static void CreateIntersection()
     {
-        if(selectedObjects.Count == 1 && selectedType == typeof(RoadNode))
-            road.CreateIntersection(selectedObjects[0] as RoadNode);
+        Debug.Log("dzia" + selectedObjects.Count   +" " +(selectedType == typeof(RoadNode)));
+        RecordAction(road,"CreateIntersection", () =>{
+            if(selectedObjects.Count == 1 && selectedType == typeof(RoadNode))
+            {
+                road.CreateIntersection(selectedObjects[0] as RoadNode);
+                Deselect();
+            }
+        });
     }
     #endregion
 }
