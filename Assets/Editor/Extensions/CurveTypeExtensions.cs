@@ -17,7 +17,6 @@ public static class CurveTypeExtensions
 
         return curveType1 > curveType2;
     }
-
     private static bool IsConnectionLane(this CurveType curveType)
     {
         return curveType == CurveType.ForwardLane || curveType == CurveType.BackwardLane;

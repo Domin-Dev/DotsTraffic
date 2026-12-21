@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [System.Serializable]
-public class RoadConnectionSettings
+public class RoadConnectionSettings : IConnectionSettings
 {
     [Range(0,20)]
     public int ForwardLaneCount;

@@ -14,20 +14,20 @@ public class WeatherAuthoringEditor : Editor
 
         GUILayout.Space(40); 
         
-        if (CustomEditorUtility.SingleLineButton("Generate Sub Scene",CustomEditorIcons.UnityLogo))
+        if (CustomEditorGUIUtility.SingleLineButton("Generate Sub Scene",CustomEditorIcons.UnityLogo))
             generator.GenerateSubScene();
         
         if(generator.editMode)
         {
-            if (CustomEditorUtility.SingleLineButton("Create Road Element",CustomEditorIcons.Add))
+            if (CustomEditorGUIUtility.SingleLineButton("Create Road Element",CustomEditorIcons.Add))
                 generator.CreateRoadElement(); 
 
-            if (CustomEditorUtility.SingleLineButton("Bake Road Network",CustomEditorIcons.Add))
+            if (CustomEditorGUIUtility.SingleLineButton("Bake Road Network",CustomEditorIcons.Add))
                 generator.BakeRoadNetwork(); 
         }
         else
         {
-            if (CustomEditorUtility.SingleLineButton("Open Edit Mode",CustomEditorIcons.Add))
+            if (CustomEditorGUIUtility.SingleLineButton("Open Edit Mode",CustomEditorIcons.Add))
                 generator.OpenEditMode(); 
         }
     }

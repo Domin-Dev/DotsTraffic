@@ -3,7 +3,7 @@ using UnityEngine;
 [System.Serializable]
 public class IntersectionConnection : ConnectionBase
 {   
-    public RoadIntersection intersection;
+    [SerializeReference] public RoadIntersection intersection;
     public IntersectionConnection(RoadIntersection intersection,RoadNode nodeA,RoadNode nodeB) : base(nodeA,nodeB)
     {
         this.intersection = intersection;

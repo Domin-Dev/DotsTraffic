@@ -83,5 +83,13 @@ public abstract class ConnectionBase : ISelectable
     {
         return node == nodeB;
     }
+    public ISelectable GetElement(int id)
+    {
+        if(id == 0)
+            return nodeA;
+        if(id == 1)
+            return nodeB;
+        return null;
+    }
 }
     

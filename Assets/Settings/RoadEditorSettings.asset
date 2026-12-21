@@ -14,21 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MedianStripColor: {r: 1, g: 0, b: 0, a: 1}
   LaneColor: {r: 1, g: 1, b: 1, a: 1}
-  IntersectionConnectionColor: {r: 0, g: 1, b: 0, a: 0.44705883}
-  SelectedIntersectionConnectionColor: {r: 0, g: 1, b: 1, a: 1}
-  ForwardLaneColor: {r: 1, g: 0, b: 1, a: 0.4509804}
+  ForwardLaneColor: {r: 1, g: 0, b: 1, a: 0.5}
   SelectedForwardLaneColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   BackwardLaneColor: {r: 0, g: 0, b: 1, a: 0.5}
   SelectedBackwardLaneColor: {r: 0, g: 1, b: 1, a: 1}
+  IntersectionPointStyle:
+    HandleType: 0
+    NormalColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+    NormalSize: 0.35
+    SelectedColor: {r: 0, g: 1, b: 0, a: 1}
+    SelectedSize: 0.35
+  IntersectionConnectionColor: {r: 0, g: 1, b: 0, a: 0.5}
+  SelectedIntersectionConnectionColor: {r: 0, g: 1, b: 1, a: 1}
+  roadPointStyle:
+    HandleType: 0
+    NormalColor: {r: 0, g: 0, b: 1, a: 1}
+    NormalSize: 0.4
+    SelectedColor: {r: 0, g: 1, b: 1, a: 1}
+    SelectedSize: 0.4
   RoadPointColor: {r: 0, g: 0, b: 1, a: 1}
   SelectedRoadPointColor: {r: 0, g: 1, b: 1, a: 1}
   RoadPointSize: 0.4
-  DirectionArrowSize: 0.4
-  DirectionArrowOffset: 2
-  OverrideConnectionPointColor: {r: 0.4, g: 0, b: 0, a: 1}
-  ConnectionPointColor: {r: 1, g: 0, b: 0, a: 1}
-  SelectedConnectionPointColor: {r: 0, g: 1, b: 1, a: 1}
-  ConnectionPointSize: 0.2
   handleColors:
   - {r: 0.8, g: 0, b: 0, a: 1}
   - {r: 0.8, g: 0.48000002, b: 0, a: 1}
@@ -40,5 +46,18 @@ MonoBehaviour:
   - {r: 0.15999985, g: 0, b: 0.8, a: 1}
   - {r: 0.64000016, g: 0, b: 0.8, a: 1}
   - {r: 0.8, g: 0, b: 0.48000032, a: 1}
-  HandleLineColor: {r: 1, g: 1, b: 1, a: 1}
   handleSizeRelativeToRoadPoint: 0.75
+  DirectionArrowSize: 0.4
+  DirectionArrowOffset: 2
+  ConnectionPointStyle:
+    HandleType: 1
+    NormalColor: {r: 1, g: 0, b: 0, a: 1}
+    NormalSize: 0.2
+    SelectedColor: {r: 0, g: 1, b: 1, a: 1}
+    SelectedSize: 0.2
+  OverrideConnectionPointStyle:
+    HandleType: 1
+    NormalColor: {r: 0.4, g: 0, b: 0, a: 1}
+    NormalSize: 0.2
+    SelectedColor: {r: 0, g: 1, b: 1, a: 1}
+    SelectedSize: 0.2

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Mathematics;
 using UnityEngine;
 
 
@@ -235,5 +236,12 @@ public class RoadNode : ISelectable
             if(action.Invoke(visited,stack,node))
                 return;
         }
-    }    
+    }
+
+    public ISelectable GetElement(int index)
+    {
+        if(index >= 0 && index < links.Count)
+            return links[index];
+        return null;
+    }
 }
