@@ -121,10 +121,10 @@ public class RoadEditorGUI
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.Space(EditorGUIUtility.singleLineHeight);
 
-       CustomEditorGUIUtility.ColorField(Color.blue,() => CustomEditorGUIUtility.IntSlider(settingsController.GetForwardLaneCount(),
+       CustomEditorGUIUtility.ColorField(roadEditorSettings.ForwardLaneColor,() => CustomEditorGUIUtility.IntSlider(settingsController.GetForwardLaneCount(),
         "Forward Lane Count",settingsController.SetForwardLaneCount,0,10));    
         
-        CustomEditorGUIUtility.ColorField(Color.blue,() => CustomEditorGUIUtility.IntSlider(settingsController.GetBackwardLaneCount(),
+        CustomEditorGUIUtility.ColorField(roadEditorSettings.BackwardLaneColor,() => CustomEditorGUIUtility.IntSlider(settingsController.GetBackwardLaneCount(),
         "Backward Lane Count",settingsController.SetBackwardLaneCount,0,10));
         
 

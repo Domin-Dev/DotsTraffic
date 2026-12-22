@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6443c7b997efc7c85f08b8f6b16c40, type: 3}
   m_Name: RoadEditorSettings
   m_EditorClassIdentifier: 
-  MedianStripColor: {r: 1, g: 0, b: 0, a: 1}
+  MedianStripColor: {r: 1, g: 0.29748994, b: 0.29748994, a: 1}
   LaneColor: {r: 1, g: 1, b: 1, a: 1}
   ForwardLaneColor: {r: 1, g: 0, b: 1, a: 0.5}
   SelectedForwardLaneColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
@@ -20,13 +20,13 @@ MonoBehaviour:
   SelectedBackwardLaneColor: {r: 0, g: 1, b: 1, a: 1}
   IntersectionPointStyle:
     HandleType: 0
-    NormalColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+    NormalColor: {r: 1, g: 0.92, b: 0, a: 0.6}
     NormalSize: 0.35
-    SelectedColor: {r: 0, g: 1, b: 0, a: 1}
+    SelectedColor: {r: 0, g: 1, b: 1, a: 1}
     SelectedSize: 0.35
   IntersectionConnectionColor: {r: 0, g: 1, b: 0, a: 0.5}
   SelectedIntersectionConnectionColor: {r: 0, g: 1, b: 1, a: 1}
-  roadPointStyle:
+  roadNodeStyle:
     HandleType: 0
     NormalColor: {r: 0, g: 0, b: 1, a: 1}
     NormalSize: 0.4
@@ -51,7 +51,7 @@ MonoBehaviour:
   DirectionArrowOffset: 2
   ConnectionPointStyle:
     HandleType: 1
-    NormalColor: {r: 1, g: 0, b: 0, a: 1}
+    NormalColor: {r: 1, g: 0, b: 0.956861, a: 1}
     NormalSize: 0.2
     SelectedColor: {r: 0, g: 1, b: 1, a: 1}
     SelectedSize: 0.2

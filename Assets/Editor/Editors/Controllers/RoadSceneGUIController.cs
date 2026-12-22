@@ -267,8 +267,10 @@ public class RoadSceneGUIController
         this.controller = controller;
         RebuildGraph();
     }
+    
     public void RebuildGraph()
     {
+        Debug.Log("rebuidl");
         graph.Clear();
         road.rootNode.VisitEdges((ConnectionBase connection) => {BuildCurve(graph,connection); });
     }
@@ -284,7 +286,71 @@ public class RoadSceneGUIController
     public void VisitArrowPoints(Action<Vector3,(Vector3 position,Quaternion quaternion,bool forward)[]> drawArrows)
     {
         road.rootNode.VisitNodes(node => drawArrows(road.transform.TransformPoint(node.Position),GetDirectionArrows(node)));
+    }  
+    public void VisitConnectionHandles(Func<Vector3,bool,bool,bool> drawHandle)
+    {
+        road.rootNode.VisitEdges((ConnectionBase connection) =>
+        {
+            Vector3 worldPoint = connection.Bezier(road,0.5f);
+            var temp = connection as RoadConnection;
+            if(drawHandle(worldPoint,controller.IsSelected(connection),temp != null && !temp.DefaultSettings))
+                controller.HandleButtonAction(connection);
+        });
     }
+    public void VisitNodeHandles(
+        Func<Vector3,bool,bool> drawNode,
+        Func<Vector3,Vector3?> drawNodeHandle,
+        Func<Vector3,int,Vector3?> drawConnectionHandle)
+    {
+        road.rootNode.VisitNodes((RoadNode node) =>
+        {  
+            Vector3 worldPoint = road.transform.TransformPoint(node.Position);
+            bool isSelected = controller.IsSelected(node);
+            if(drawNode(worldPoint,isSelected))
+                 controller.HandleButtonAction(node);
+            else if(isSelected)
+            {
+                var result = drawNodeHandle(worldPoint);
+                if(result != null)
+                {
+                    worldPoint = road.transform.InverseTransformPoint(result.Value); 
+                    controller.ChangePosition(node,worldPoint);
+                }
+                else
+                    worldPoint = road.transform.InverseTransformPoint(worldPoint); 
+
+                int index = 0;      
+                foreach(ConnectionBase connection in node.links)
+                {
+                    Vector3 handlePosition = road.transform.TransformPoint(node.Position + connection.GetLocalHandle(node));
+                    var newHandlePos = drawConnectionHandle(handlePosition,index);
+                    if(newHandlePos != null)
+                    {
+                        newHandlePos = road.transform.InverseTransformPoint(newHandlePos.Value); 
+                        controller.ChangeHandle(node,newHandlePos.Value-worldPoint,index);
+                    }                    
+                    index++;
+                }
+            } 
+        });
+    }
+    public void VisitIntersectionHandles(Func<Vector3,bool,bool> drawHandle)
+    {
+        List<RoadIntersection> intersections = new List<RoadIntersection>();
+        road.rootNode.VisitEdges((IntersectionConnection connection) => 
+        { 
+            if(connection.intersection != null && !intersections.Contains(connection.intersection)) 
+            {
+                var intersection = connection.intersection;
+                Vector3 worldPoint = road.transform.TransformPoint(intersection.GetPosition());
+                if(drawHandle(worldPoint,controller.IsSelected(intersection)))
+                    controller.HandleButtonAction(intersection);
+                intersections.Add(intersection);
+            }
+        });
+    }
+
+
     private (Vector3 position,Quaternion quaternion,bool forward)[] GetDirectionArrows(RoadNode node)
     {
         Vector3 worldPoint = road.transform.TransformPoint(node.Position);
@@ -323,14 +389,6 @@ public class RoadSceneGUIController
         }
         return values.ToArray();
     }
-
-    public void VisitNodeHandles()
-    {
-        
-    }
-
-
-
     private bool TryGetConnectionPoints<T>(ConnectionBase connection,out ConnectionCuvers connectionPoints,out ConnectionBase prevConnection, out ConnectionBase nextConnection, float range = 1f,float startOffset = 0f) where T : ConnectionBase
     {
         connectionPoints = default;
@@ -579,5 +637,4 @@ public class RoadSceneGUIController
         to.AddRange(from);
         from.Reverse();
     }
-
 }

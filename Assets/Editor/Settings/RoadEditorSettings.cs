@@ -15,13 +15,13 @@ public class RoadEditorSettings : ScriptableObject
     public Color BackwardLaneColor = new Color(0,0,1,0.5f);
     public Color SelectedBackwardLaneColor =  Color.cyan;
     [Header("Intersection")]
-    public HandleStyle IntersectionPointStyle = new HandleStyle(Color.yellow,Color.green,0.35f);
+    public HandleStyle IntersectionPointStyle = new HandleStyle(new Color(1,0.92f,0,0.6f),Color.cyan,0.35f);
     [Space]
     public Color IntersectionConnectionColor = new Color(0,1,0,0.5f);
     public Color SelectedIntersectionConnectionColor = Color.cyan;
 
-    [Header("Road Point")]
-    public HandleStyle roadPointStyle = new HandleStyle(Color.blue,Color.cyan,0.4f);
+    [Header("Road Node")]
+    public HandleStyle roadNodeStyle = new HandleStyle(Color.blue,Color.cyan,0.4f);
     [Space]
     public Color RoadPointColor = Color.blue;
     public Color SelectedRoadPointColor = Color.cyan;

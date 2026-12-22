@@ -10,21 +10,6 @@ using UnityEngine.UIElements;
 [Icon("Assets/Textures/ToolIcons/RoadPoint.png")]
 public class RoadPointTools : Overlay, ITransientOverlay
 {
-    #region Events
-    public static event Action<Vector3> OnChangePosition;
-    public static event Action<RoadNode,Vector3,int> OnChangeHandlePosition;
-    public static event Action<HandleMode> OnChangeHandleMode;
-    public static event Action OnClickDeleteButton;
-    public static event Action OnClickDuplicateButton;
-    public static event Action OnClickConnectButton;
-    public static event Action OnClickDisconnectButton;
-    #endregion
-
-    #region Targets
-    private List<RoadNode> roadPoints;
-    private RoadElement roadElement;
-    #endregion
-
     #region Fields
     private Vector3Field positionField;
     private Button deleteButton;
@@ -57,17 +42,16 @@ public class RoadPointTools : Overlay, ITransientOverlay
 
         #region Position Fields
         positionField = new Vector3Field("Position");
-        positionField.RegisterValueChangedCallback((e) => {OnChangePosition?.Invoke(e.newValue); });    
+        positionField.RegisterValueChangedCallback((e) => {RoadEditor.editorController?.ChangePosition(e.newValue); });    
         positionFields = new VisualElement();
         handleFields = new VisualElement();
         positionFields.Add(positionField);
-
         #endregion
 
         #region Handle Modes
         handleModes = new RadioButtonGroup("Handle Mode",new List<string>(Enum.GetNames(typeof(HandleMode))));
-        handleModes.value = (int)RoadEditor.editorController.selectedHandleMode;
-        handleModes.RegisterValueChangedCallback((e) => {OnChangeHandleMode?.Invoke((HandleMode)e.newValue); });
+        handleModes.value = (int)RoadEditor.editorController?.selectedHandleMode;
+        handleModes.RegisterValueChangedCallback((e) => { RoadEditor.editorController?.ChangeHandleMode((HandleMode)e.newValue,false); });
         #endregion
 
         #region Buttons  
@@ -77,10 +61,10 @@ public class RoadPointTools : Overlay, ITransientOverlay
         connectButton.style.display = DisplayStyle.None;
         disconnectButton = CustomEditorGUIUtility.GetSingleLineButton("Disconnect",CustomEditorIcons.Disconnection);
        
-        deleteButton.RegisterCallback<ClickEvent>((e) => { OnClickDeleteButton?.Invoke(); });
-        duplicateButton.RegisterCallback<ClickEvent>((e) => { OnClickDuplicateButton?.Invoke(); });
-        connectButton.RegisterCallback<ClickEvent>((e) => { OnClickConnectButton?.Invoke(); });
-        disconnectButton.RegisterCallback<ClickEvent>((e) => { OnClickDisconnectButton?.Invoke(); });
+        deleteButton.RegisterCallback<ClickEvent>((e) => { RoadEditor.editorController?.DeletePoints();});
+        duplicateButton.RegisterCallback<ClickEvent>((e) => { RoadEditor.editorController?.DuplicatePoint(); });
+        connectButton.RegisterCallback<ClickEvent>((e) => { RoadEditor.editorController?.ConnectNodes(); });
+        disconnectButton.RegisterCallback<ClickEvent>((e) => {RoadEditor.editorController?.DisconnectNodes(); });
        
         buttons = new VisualElement();
         buttons.style.flexDirection = FlexDirection.Row;
@@ -104,38 +88,26 @@ public class RoadPointTools : Overlay, ITransientOverlay
     }
     public override void OnCreated()
     {
-        RoadEditorController.OnSelectionChanged += UpdateSelection;
-        RoadEditorController.OnTargetChanged += UpdateTarget;
+        RoadEditorController.OnSelectionChanged += RefreshUI;
     }
     public override void OnWillBeDestroyed()
     {
-        RoadEditorController.OnSelectionChanged -= UpdateSelection;
-        RoadEditorController.OnTargetChanged -= UpdateTarget;
+        RoadEditorController.OnSelectionChanged -= RefreshUI;
     }
-    private void UpdateSelection(List<ISelectable> roadPoints, Type type)
-    {
-        if(type == typeof(RoadNode))
-            this.roadPoints = roadPoints.Cast<RoadNode>().ToList();
-        else
-            this.roadPoints = null;
-        RefreshUI();
-    }
-    private void UpdateTarget(RoadElement roadElement)
-    {
-        this.roadElement = roadElement;
-        RefreshUI();
-    }
-    
     #region RefreshUI
-    private void RefreshUI()
+    private void RefreshUI(SelectionController controller = null)
     {
+        Debug.Log(containerWindow);
         if(positionFields == null) 
             return;
+        
+        if(RoadEditor.isOpen)
+            handleModes.value = (int)RoadEditor.editorController.selectedHandleMode;
 
-        if(roadPoints != null && roadPoints.Count > 0)
+        if(controller != null && controller.Count > 0)
         {
-            if(roadPoints.Count == 1)
-                OneSelectedPoint();
+            if(controller.Count == 1)
+                OneSelectedPoint(controller);
             else
                 MultipleSelectedPoints();
         }
@@ -150,7 +122,7 @@ public class RoadPointTools : Overlay, ITransientOverlay
         deleteButton.style.display = DisplayStyle.None;
         duplicateButton.style.display = DisplayStyle.None;
     }
-    private void OneSelectedPoint()
+    private void OneSelectedPoint(SelectionController controller)
     {
         SetVisible(true);
         disconnectButton.style.display = DisplayStyle.None;
@@ -158,29 +130,29 @@ public class RoadPointTools : Overlay, ITransientOverlay
         deleteButton.style.display = DisplayStyle.Flex;
         duplicateButton.style.display = DisplayStyle.Flex;
 
-        var selectedPoint = roadPoints[0];         
-        if(handleFields.childCount != selectedPoint.links.Count)
+        handleFields.Clear();
+        var nodePosition = controller.GetNodeVectors(out var handles);
+        positionField.SetValueWithoutNotify(nodePosition);
+
+        if(handles == null)
+            return;
+
+        for(int i = 0; i < handles.Length; i++)
         {
-            handleFields.Clear();
-            for(int i = 0; i < selectedPoint.links.Count; i++)
-            {
-                var connection = selectedPoint.links[i];
-                var handle = new Vector3Field($"{i}.Handle position");
-                var label = handle.Q<Label>();
-                label.style.color = RoadEditor.RoadEditorSettings.NextHandleColor(i);
-                int index = i;
-                handle.RegisterValueChangedCallback((e) => {OnChangeHandlePosition?.Invoke(selectedPoint,e.newValue,index); });
-                handleFields.Add(handle);
-            
-            }
+            var handle = new Vector3Field($"[{i}] Handle position");
+            var label = handle.Q<Label>();
+            label.style.color = RoadEditor.RoadEditorSettings.NextHandleColor(i);
+            int index = i;
+            handle.RegisterValueChangedCallback((e) => { RoadEditor.editorController?.ChangeHandle(e.newValue,index); });
+            handle.SetValueWithoutNotify(handles[i]); 
+            handleFields.Add(handle);
         }
-        for(int i = 0; i < selectedPoint.links.Count; i++)
-            (handleFields[i] as Vector3Field).SetValueWithoutNotify(selectedPoint.links[i].GetLocalHandle(selectedPoint)); 
-        positionField.SetValueWithoutNotify(selectedPoint.Position);
     }
     private void MultipleSelectedPoints()
     {
         SetVisible(false);
+        handleFields.Clear();
+
         disconnectButton.style.display = DisplayStyle.Flex;
         connectButton.style.display = DisplayStyle.Flex;
         deleteButton.style.display = DisplayStyle.Flex;
