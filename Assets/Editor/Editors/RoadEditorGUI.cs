@@ -1,4 +1,5 @@
 
+using System;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -67,7 +68,7 @@ public class RoadEditorGUI
         EditorGUI.BeginChangeCheck();
 
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-        DrawProperties("Road Element",controller.RoadElementConnectionSettings);
+        DrawProperties("Road Element",controller.RoadConnectionSettings);
         if(CustomEditorGUIUtility.SingleLineButton("Apply to all connections",CustomEditorIcons.ProjectToSurface))
             controller.ApplyToAllConnections();        
         EditorGUILayout.EndVertical();
@@ -82,18 +83,54 @@ public class RoadEditorGUI
     {  
         if(controller.TypeIsSelected<RoadConnection>())
             DrawConnectionSettings();
+        else if(controller.TypeIsSelected<RoadIntersection>())
+            DrawIntersectionSettings(controller.IntersectionSettingsController);
 
         EditorGUILayout.Separator();
         EditorGUILayout.Separator();
         
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
         EditorGUILayout.LabelField(new GUIContent($"Selected Object{(controller.SelectedObjects.Count > 1 ? $"s ({controller.SelectedObjects.Count})" : "")}",CustomEditorIcons.Settings),EditorStyles.boldLabel);
-      //  if(controller.TypeIsSelected<ConnectionBase>())
-      //    // DrawSelectedConnections();
-     //   else if(controller.TypeIsSelected<RoadNode>())
-         //  DrawSelectedNodes();
+     
+        if(controller.TypeIsSelected<ConnectionBase>())
+            DrawSelectedConnections();
+        else if(controller.TypeIsSelected<RoadNode>())
+            DrawSelectedNodes();
+        else if(controller.TypeIsSelected<RoadIntersection>())
+            DrawSelectedIntersections();
+
         EditorGUILayout.EndVertical();
     }
+    private void DrawIntersectionSettings(IntersectionSettingsController settingsController)
+    {
+        EditorGUILayout.Separator();
+        EditorGUILayout.Separator();
+
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+        EditorGUILayout.LabelField(new GUIContent("Intersection Settings",CustomEditorIcons.Settings),EditorStyles.boldLabel);
+        
+        EditorGUI.BeginChangeCheck();
+        bool mixedValue = CustomEditorGUIUtility.MixedValue(settingsController.GetIntersectionType(),out var result);
+        var newValue = GUILayout.Toolbar(mixedValue ? 3 : (int)result,Enum.GetNames(typeof(IntersectionType)));
+        if(EditorGUI.EndChangeCheck())
+        {
+            settingsController.SetIntersectionType((IntersectionType)newValue);
+        }
+
+        if(mixedValue)
+        {
+            EditorGUILayout.Separator();
+            EditorGUILayout.LabelField("-");
+            EditorGUILayout.Separator();
+        }
+
+
+        EditorGUILayout.EndVertical();
+    }
+
+
+
+
     private void DrawProperties(string labelField,ConnectionSettingsController settingsController)
     {    
         if(settingsController.AreOverride)
@@ -174,59 +211,55 @@ public class RoadEditorGUI
         if(check.changed)
             controller.RepaintAll();
     }      
+    private void DrawSelectedConnections()
+    {
+        var contentFrom = new GUIContent("from");
+        float widthFrom = EditorStyles.textField.CalcSize(contentFrom).x;
 
-    // private void DrawSelectedConnections()
-    // {
-    //     EditorGUILayout.LabelField(new GUIContent($"Connections:"));
-    //     ISelectable newObject = null;
-    //     foreach(var i in selectedObjects.Cast<ConnectionBase>())
-    //     {
-    //         EditorGUILayout.BeginHorizontal();
+        var contentTo = new GUIContent("to");
+        float widthTo = EditorStyles.textField.CalcSize(contentTo).x;
 
-    //         var content = new GUIContent("from");
-    //         float width = EditorStyles.textField.CalcSize(content).x;
-    //         EditorGUILayout.LabelField(content,GUILayout.Width(width));
-            
-    //         if(GUILayout.Button(new GUIContent(i.nodeA.ToString())))
-    //         {
-    //             newObject = i.nodeA;
-    //             break;
-    //         }     
+        EditorGUILayout.LabelField(new GUIContent($"Connections:"));
+        controller.VisitSelectedObjects((_,elements) =>
+        {
+            EditorGUILayout.BeginHorizontal();
 
-    //         content = new GUIContent("to");
-    //         width = EditorStyles.textField.CalcSize(content).x;
-    //         EditorGUILayout.LabelField(content,GUILayout.Width(width));             
+            EditorGUILayout.LabelField(contentFrom,GUILayout.Width(widthFrom));
+            if(GUILayout.Button(new GUIContent(elements[0])))
+                return 0;
 
-    //         if(GUILayout.Button(new GUIContent(i.nodeB.ToString())))
-    //         {
-    //             newObject = i.nodeB;
-    //             break;
-    //         }  
-            
-    //         EditorGUILayout.EndHorizontal();
-    //     }
+            EditorGUILayout.LabelField(contentTo,GUILayout.Width(widthTo));
+            if(GUILayout.Button(new GUIContent(elements[1])))
+                return 1;
 
-    //     if(newObject != null)
-    //         SelectObject(newObject);     
-    // }     
-    // private void DrawSelectedNodes()
-    // {
-    //     EditorGUILayout.LabelField(new GUIContent($"Nodes:"));
-    //     ISelectable newObject = null;
-    //     foreach(var node in selectedObjects.Cast<RoadNode>())
-    //     {
-    //         EditorGUILayout.LabelField(new GUIContent($"{node.ToString()} , Connections:"));
-    //         foreach(var i in node.links)
-    //         {
-    //             if(GUILayout.Button(new GUIContent(i.ToString())))
-    //             {
-    //                 newObject = i;
-    //                 break;
-    //             }     
-    //         }
-    //         if(newObject != null) break;
-    //     }
-    //     if(newObject != null)
-    //         SelectObject(newObject); 
-    // }
+            EditorGUILayout.EndHorizontal();
+            return null;
+        });   
+    } 
+    private void DrawSelectedNodes()
+    {
+        EditorGUILayout.LabelField(new GUIContent($"Nodes:"));
+        controller.VisitSelectedObjects((node,elements) =>
+        {
+            EditorGUILayout.LabelField(new GUIContent($"{node} , Connections:"));
+            for(int i = 0; i < elements.Length; i++)
+                if(GUILayout.Button(new GUIContent(i + ". "+ elements[i].ToString())))
+                    return i;    
+
+            return null;
+        });  
+    }
+    private void DrawSelectedIntersections()
+    {
+        EditorGUILayout.LabelField(new GUIContent($"Intersections:"));
+        controller.VisitSelectedObjects((intersection,elements) =>
+        {
+            EditorGUILayout.LabelField(new GUIContent($"{intersection} , Nodes:"));
+            for(int i = 0; i < elements.Length; i++)
+                if(GUILayout.Button(new GUIContent(i + ". "+ elements[i].ToString())))
+                    return i;    
+            return null;
+        });  
+    }
+
 }

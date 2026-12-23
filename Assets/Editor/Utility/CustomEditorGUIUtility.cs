@@ -47,6 +47,17 @@ public static class CustomEditorGUIUtility
     }
 
 
+    public static bool MixedValue<T>(T[] values,out T result)
+    {
+        if(values == null || values.Length == 0) 
+        {
+            result = default;
+            return false;
+        }
+        var value = values[0];
+        result = value;
+        return !values.All(x => x.Equals(value)); 
+    }
     private static K GetValue<T,K>(T[] values,Func<T,K> getValue)
     {
         if(values == null || values.Length == 0) return default;

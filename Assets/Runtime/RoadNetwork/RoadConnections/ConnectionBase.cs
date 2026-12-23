@@ -91,5 +91,9 @@ public abstract class ConnectionBase : ISelectable
             return nodeB;
         return null;
     }
+    public string[] GetElements()
+    {
+        return new [] {nodeA.ToString() ,nodeB.ToString()};
+    }
 }
     

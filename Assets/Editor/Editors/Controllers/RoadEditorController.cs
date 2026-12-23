@@ -16,8 +16,17 @@ public class RoadEditorController
     public IReadOnlyList<ISelectable> SelectedObjects => selectedObjects;
 
     public bool SomethingIsSelected => selectedObjects.Count > 0; 
-    public ConnectionSettingsController RoadElementConnectionSettings => new ConnectionSettingsController(this,road,!ConnectionSettingsAreOverride(out _),road.settings);
+    public ConnectionSettingsController RoadConnectionSettings => new ConnectionSettingsController(this,road,!ConnectionSettingsAreOverride(out _),road.settings);
     public RoadSceneGUIController sceneGUIController {private set; get;}
+    public IntersectionSettingsController IntersectionSettingsController 
+    {
+        get
+        {
+            if(TypeIsSelected<RoadIntersection>())
+                return new IntersectionSettingsController(this,road,selectedObjects.Cast<RoadIntersection>().ToArray());
+            return null;
+        }
+    }
 
 
     private RoadElement road;
@@ -177,7 +186,22 @@ public class RoadEditorController
     {
         DuplicatePoint(Selected as RoadNode);
     }
-
+    public void VisitSelectedObjects(Func<string,string[],int?> drawObject)
+    {
+        ISelectable newObject = null;
+        foreach(var i in selectedObjects)
+        {
+            int? result = drawObject(i.ToString(),i.GetElements());
+            if(result != null)
+            {
+               newObject = i.GetElement(result.Value);
+               if(newObject != null) 
+               break;
+            }
+        }
+        if(newObject != null)
+            SelectObject(newObject);    
+    }
 
 
     private void UpdateDirtyCounter()
@@ -212,8 +236,8 @@ public class RoadEditorController
     }
     private void FocusChanged()
     {
-        if(EditorWindow.focusedWindow?.GetType().Name != "InspectorWindow" && road != null)
-            Deselect();       
+      //  if(EditorWindow.focusedWindow?.GetType().Name != "InspectorWindow" && road != null)
+       //     Deselect();       
     }
     private Vector3 CalculateOppositeHandle(Vector3 changedHandle1,Vector3 currentHandle2)
     {
@@ -235,12 +259,16 @@ public class RoadEditorController
     }
     private void SelectObject(ISelectable obj)
     {
+        Debug.Log("update " + obj.ToString());
         selectedObjects.Clear();
         selectedObjects.Add(obj);
         selectedType = obj.GetType();
         UpdateSelection();
        // Repaint();
-       RepaintAll();
+        RepaintAll();
+
+
+        Debug.Log(Selected.ToString() + " uwa");
     }
     private void SelectMultipleObjects(ISelectable obj)
     {

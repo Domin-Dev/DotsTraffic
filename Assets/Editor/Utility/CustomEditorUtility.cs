@@ -22,4 +22,12 @@ public static class CustomEditorUtility
                 func(collection[i],newValue);
         }
     } 
+    public static void SetValue<K>(K[] collection,Action<K> func)
+    {
+        if(collection != null)
+        {
+            for(int i = 0; i < collection.Length;i++)
+                func(collection[i]);
+        }
+    } 
 }

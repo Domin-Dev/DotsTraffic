@@ -97,8 +97,7 @@ public class RoadPointTools : Overlay, ITransientOverlay
     #region RefreshUI
     private void RefreshUI(SelectionController controller = null)
     {
-        Debug.Log(containerWindow);
-        if(positionFields == null) 
+        if(positionFields == null || disconnectButton == null) 
             return;
         
         if(RoadEditor.isOpen)

@@ -1,6 +1,4 @@
 using UnityEngine;
-
-
 public enum RoadSpace
 {
     [InspectorName("3D (XYZ) (default)")]
@@ -11,10 +9,4 @@ public enum RoadSpace
     XZ, 
     [InspectorName("2D (YZ)")]        
     YZ         
-}
-public enum HandleMode
-{
-    Free,
-    Aligned,
-    Mirrored,
 }

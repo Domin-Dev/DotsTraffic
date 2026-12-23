@@ -180,7 +180,6 @@ public class RoadSceneGUIController
             for(int i = 0; i< rangeIndexes.Length; i++)
             {
                 int value = cuvers[i].points.Count - rangeIndexes[i];
-                Debug.Log("min " + value + " " + cuvers[i].points.Count  + " " + rangeIndexes[i]);
                 if(value > max)
                     max = value;
             }
@@ -562,7 +561,6 @@ public class RoadSceneGUIController
                 bool first = item.IsNodeB(connection.nodeA);
     
 
-                Debug.Log(item);
 
                 if(!TryGetConnectionPoints<IntersectionConnection>(item,out var points,out var prev,out var next,0.5f,first ? 0.5f : 0))
                     continue;

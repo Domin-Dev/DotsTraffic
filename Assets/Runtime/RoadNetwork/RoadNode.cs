@@ -244,4 +244,8 @@ public class RoadNode : ISelectable
             return links[index];
         return null;
     }
+    public string[] GetElements()
+    {
+        return links.Select(x => x.ToString()).ToArray();
+    }
 }
