@@ -54,7 +54,13 @@ public class RoadNode : ISelectable
     #region Connect
     public void ConnectRoad(RoadNode roadNode)
     {
-        Connect(new RoadConnection(this,roadNode));
+        var link = roadNode.links.FirstOrDefault();
+        Debug.Log("dziala" + " " + (link == null) + " " + link?.IsNodeB(roadNode));
+       
+        if(link == null || link.IsNodeB(roadNode))
+            Connect(new RoadConnection(roadNode,this));
+        else
+            Connect(new RoadConnection(this,roadNode));
     }
     public void ConnectRoad(RoadNode roadNodeA,RoadNode roadNodeB,Vector3 handleA, Vector3 handleB)
     {
@@ -73,6 +79,20 @@ public class RoadNode : ISelectable
     }
     #endregion
     #region GetConnections
+
+    public bool TryGetSecondMainConnection(RoadConnection roadConnection,out RoadConnection second)
+    {
+        if(roadConnection.Contains(this) && TryGetRoadConnectionsAB(out var A,out var B))
+        {
+            if(roadConnection == A)
+                second = B;
+            else 
+                second = A;
+            return true;
+        }
+        second = default;
+        return false;
+    }
     public bool TryGetRoadConnectionsAB(out RoadConnection A,out RoadConnection B)
     {
         A = default;

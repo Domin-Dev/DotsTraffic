@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -13,13 +14,16 @@ public class RoadSceneGUIController
         public List<Vector3> points;
         public CurveType type;
         public int JoinPoint;
+        public int nextConnection;
 
-        public CurvePoints(List<Vector3> points,CurveType type, int joinPoint = 0)
+        public CurvePoints(List<Vector3> points,CurveType type, int joinPoint = 0,int nextConnection = -1)
         {
             this.points = points;
             this.type = type;
             this.JoinPoint = joinPoint;   
+            this.nextConnection = nextConnection;
         }
+
         public static implicit operator CurvePoints((List<Vector3> points,CurveType type) value)
         {
             return new CurvePoints(value.points,value.type);
@@ -31,20 +35,20 @@ public class RoadSceneGUIController
     }
     private class ConnectionCuvers
     {
-        public List<CurvePoints> cuvers = new ();
+        public List<CurvePoints> curves = new ();
         public ConnectionCuvers(){}
         public ConnectionCuvers(ConnectionCuvers connection, Func<List<Vector3>,List<Vector3>> selector)
         {
-            foreach(var p in connection.cuvers)
-                cuvers.Add((selector(p.points),p.type));
+            foreach(var p in connection.curves)
+                curves.Add((selector(p.points),p.type));
         }
         public void Add(List<Vector3> points,CurveType type)
         {
-            cuvers.Add((points,type));   
+            curves.Add((points,type));   
         } 
         public void Connect(ConnectionCuvers connection, Action<List<Vector3>,List<Vector3>> connectFromTo)
         {      
-            if(connection.cuvers.Count == 0) return; 
+            if(connection.curves.Count == 0) return; 
 
             int startIndex = 0;
             int startIndex2 = 0;
@@ -73,23 +77,24 @@ public class RoadSceneGUIController
                     {
                         int min = math.min(count + oneWayValue2,count2 + oneWayValue);
                         for (int i = 0; i < min; i++)
-                            Connect(connectFromTo,connection.cuvers[startIndex2 + i - oneWayValue],startIndex + i - oneWayValue2);  
+                            Connect(connectFromTo,connection,startIndex2 + i - oneWayValue,startIndex + i - oneWayValue2);  
 
+                        int start = startIndex + min - oneWayValue2;
                         for (int i = 0; i < diff + oneWayValue - oneWayValue2; i++)
                         {
-                            var temp = connection.cuvers[startIndex2 + min + i - oneWayValue];
-                            cuvers.Insert(startIndex,(temp.points,temp.type));
+                            var temp = connection.curves[startIndex2 + min + i - oneWayValue];
+                            curves.Insert(start,(temp.points,temp.type));
                         }
                     }
                     else
                     {   
                         for (int i = 1 ; i < math.min(count + oneWayValue2,count2 + oneWayValue) + 1; i++)
-                            Connect(connectFromTo,connection.cuvers[startIndex2 + count2 - i + oneWayValue],startIndex + count - i + oneWayValue2);   
+                            Connect(connectFromTo,connection,startIndex2 + count2 - i + oneWayValue,startIndex + count - i + oneWayValue2);   
 
                         for (int i = 0; i < diff + oneWayValue - oneWayValue2; i++)
                         {
-                            var temp = connection.cuvers[startIndex2 + i ];
-                            cuvers.Insert(startIndex,(temp.points,temp.type));
+                            var temp = connection.curves[startIndex2 + i ];
+                            curves.Insert(startIndex,(temp.points,temp.type));
                         }
                     }
                     startIndex = next;
@@ -102,7 +107,7 @@ public class RoadSceneGUIController
                     if(type.Greater(type2))
                     {
                         for (int i = 0; i < count2; i++)
-                            toAdd.Add((startIndex,connection.cuvers[startIndex2 + i]));
+                            toAdd.Add((startIndex,connection.curves[startIndex2 + i]));
                         startIndex2 = next2;
                         count2 = connection.ReadNextType(startIndex2,out next2, out type2);
                     } 
@@ -112,10 +117,10 @@ public class RoadSceneGUIController
                         count = ReadNextType(startIndex,out next, out type);
                         if(startIndex < 0)
                         {
-                            for (int i = startIndex2; i < connection.cuvers.Count; i++)
+                            for (int i = startIndex2; i < connection.curves.Count; i++)
                             {
-                                var temp = connection.cuvers[i];
-                                cuvers.Add((temp.points,temp.type));
+                                var temp = connection.curves[i];
+                                curves.Add((temp.points,temp.type));
                             }
                             break;
                         }
@@ -124,20 +129,19 @@ public class RoadSceneGUIController
             }
 
             foreach(var item in toAdd)
-                cuvers.Insert(item.index,(item.points.points,item.points.type));
+                curves.Insert(item.index,(item.points.points,item.points.type));
         } 
-        public void ReverseCuvers() => cuvers.Reverse();  
+        public void ReverseCuvers() => curves.Reverse();  
         public void ReversePoints()
         {
-            for(int i = 0; i < cuvers.Count; i++)
-                cuvers[i].points.Reverse();
+            for(int i = 0; i < curves.Count; i++)
+                curves[i].points.Reverse();
         }
-        
         public void GetRangeIndexes(int[] rangeIndexes)
         {
-            for(int i = 0; i < cuvers.Count; i++)
+            for(int i = 0; i < curves.Count; i++)
             {
-                var value = cuvers[i];
+                var value = curves[i];
                 var newIndex = value.JoinPoint;
                 if(newIndex >= 0)
                 {
@@ -149,28 +153,35 @@ public class RoadSceneGUIController
         }
         public int[] GetRangeIndexes()
         {
-            int[] indexes = new int[cuvers.Count];
+            int[] indexes = new int[curves.Count];
             for(int i = 0; i < indexes.Length; i++)
-                indexes[i] = cuvers[i].points.Count;
+                indexes[i] = curves[i].points.Count;
             return indexes;
+        }
+        public bool JoinPointsAreZeros()
+        {
+            foreach(var element in curves)
+                if(element.JoinPoint != 0)
+                    return false;
+            return true; 
         }
         public void Split(int[] rangeIndexes, bool firstHalf = false)
         {
             if(firstHalf)
             {
-                for(int i = 0; i < cuvers.Count; i++)
+                for(int i = 0; i < curves.Count; i++)
                 {
                     int index = rangeIndexes[i]-1;
-                    if(cuvers[i].points.Count > rangeIndexes[i]-1)
-                        cuvers[i].points.RemoveRange(cuvers[i].points.Count-index,index); 
+                    if(curves[i].points.Count > rangeIndexes[i]-1)
+                        curves[i].points.RemoveRange(curves[i].points.Count-index,index); 
                 }
             }
             else
             {
-                for(int i = 0; i < cuvers.Count; i++)
+                for(int i = 0; i < curves.Count; i++)
                 {
-                    if(cuvers[i].points.Count > rangeIndexes[i]-1)
-                        cuvers[i].points.RemoveRange(0,rangeIndexes[i]-1); 
+                    if(curves[i].points.Count > rangeIndexes[i]-1)
+                         curves[i].points.RemoveRange(0,rangeIndexes[i]-1); 
                 }
             }
         }
@@ -179,7 +190,7 @@ public class RoadSceneGUIController
             int max = int.MinValue;
             for(int i = 0; i< rangeIndexes.Length; i++)
             {
-                int value = cuvers[i].points.Count - rangeIndexes[i];
+                int value = curves[i].points.Count - rangeIndexes[i];
                 if(value > max)
                     max = value;
             }
@@ -189,7 +200,7 @@ public class RoadSceneGUIController
             {
                 for(int i = 0; i < rangeIndexes.Length; i++)            
                 {
-                    var point = cuvers[i];
+                    var point = curves[i];
                     point.points.RemoveRange(0,max);
                     rangeIndexes[i] = point.points.Count;
                 } 
@@ -198,18 +209,21 @@ public class RoadSceneGUIController
             {
                 for(int i = 0; i < rangeIndexes.Length; i++)            
                 {
-                    var point = cuvers[i];
+                    var point = curves[i];
                     point.points.RemoveRange(point.points.Count - max,max);
                     rangeIndexes[i] = point.points.Count;
                 }                  
             }
         }
-        private void Connect(Action<List<Vector3>,List<Vector3>> connectFromTo,CurvePoints from,int indexTo)
+        private void Connect(Action<List<Vector3>,List<Vector3>> connectFromTo,ConnectionCuvers fromCuvers,int indexFrom,int indexTo)
         {
-            var to = cuvers[indexTo];
+            var from = fromCuvers.curves[indexFrom];
+
+            var to = curves[indexTo];
             if(to.type != from.type && to.type == CurveType.MedianStrip)
                 to.type = from.type;
             int joinPoint = from.points.Count;
+                        Debug.Log(" join " + joinPoint);
             connectFromTo(from.points,to.points);   
             
             if(BezierUtility.RemoveSelfIntersections(to.points,out int cutStart,out int cutEnd))
@@ -220,24 +234,26 @@ public class RoadSceneGUIController
             
             if(cutStart >= 0)
                 joinPoint = joinPoint - (math.min(joinPoint,cutEnd) -cutStart) + 1;
+            
             to.JoinPoint = joinPoint;
-
-            cuvers[indexTo] = to;
+            to.nextConnection = indexFrom;
+            Debug.Log(" join " + to.JoinPoint);
+            curves[indexTo] = to;
         }
         private int ReadNextType(int startIndex,out int nextStartIndex,out CurveType type)
         {
             nextStartIndex = -1;
-            if(startIndex < 0 || startIndex >= cuvers.Count) 
+            if(startIndex < 0 || startIndex >= curves.Count) 
             {
                 type = default;
                 return -1;
             }
-            type = cuvers[startIndex].type;    
+            type = curves[startIndex].type;    
             int counter = 1;
 
-            for(int i = startIndex + 1; i < cuvers.Count; i++)
+            for(int i = startIndex + 1; i < curves.Count; i++)
             {
-                if(type != cuvers[i].type)
+                if(type != curves[i].type)
                 {
                     nextStartIndex = i;
                     break;
@@ -248,10 +264,10 @@ public class RoadSceneGUIController
         }
         private bool IsOneWay()
         {
-            if(cuvers.Count == 0) return false;
-            var type = cuvers[0].type;
-            for(int i = 1; i < cuvers.Count; i++)
-                if(type != cuvers[i].type) return false;
+            if(curves.Count == 0) return false;
+            var type = curves[0].type;
+            for(int i = 1; i < curves.Count; i++)
+                if(type != curves[i].type) return false;
             return true;
         }
     }
@@ -269,16 +285,16 @@ public class RoadSceneGUIController
     
     public void RebuildGraph()
     {
-        Debug.Log("rebuidl");
         graph.Clear();
         road.rootNode.VisitEdges((ConnectionBase connection) => {BuildCurve(graph,connection); });
+        ConnectGraph(graph);
     }
     public void VisitGraph(Action<bool,CurvePoints> func)
     {
         foreach(var i in graph)
         {
             bool isSelected = controller.IsSelected(i.Key);
-            foreach(var p in i.Value.cuvers)
+            foreach(var p in i.Value.curves)
                 func(isSelected,p);
         }
     }
@@ -431,7 +447,7 @@ public class RoadSceneGUIController
         {
             for(int i = 0; i < offset.count; i++)
             {
-                var offsetList = BezierUtility.GetOffsetBezier(startPoint, startHandler, endHandler, endPoint,prevStartHandler,nextEndHandler,start, 25,range,startOffset);
+                var offsetList = BezierUtility.GetOffsetBezier(startPoint, startHandler, endHandler, endPoint,prevStartHandler,nextEndHandler,start, 30,range,startOffset);
                 BezierUtility.RemoveSelfIntersections(offsetList);
                 connectionPoints.Add(offsetList,offset.type);
                 start += offset.leftOffset;
@@ -452,6 +468,7 @@ public class RoadSceneGUIController
         {        
             if(prevPoints.ContainsKey(prevConnection))
             {
+                /////////////
                 prevPoints[prevConnection].Connect(new ConnectionCuvers(connectionPoints,GetFirstHalf),AddPoints);
             }
             else
@@ -487,6 +504,7 @@ public class RoadSceneGUIController
             }
         }  
 
+        
         List<(ConnectionCuvers points,ConnectionBase connection)> connectionCuvers = new ();
         if(connection.nodeB.links.Count > 2)
         {
@@ -527,23 +545,14 @@ public class RoadSceneGUIController
                 if(prevPoints.ContainsKey(item.connection))
                 {
                     if(IsNodeA)
-                    {
                         prevPoints[item.connection].Connect(item.points,InsertPoints);
-                    }
                     else
-                    {
-                      //  item.points.ReverseCuvers();
                         prevPoints[item.connection].Connect(item.points,AddPoints);
-                    }
                 }
                 else
-                {
-                                 //         item.points.ReverseCuvers();
                     prevPoints.Add(item.connection,item.points);
-                }
             }  
         }
-
         
         connectionCuvers.Clear();
 
@@ -560,8 +569,6 @@ public class RoadSceneGUIController
 
                 bool first = item.IsNodeB(connection.nodeA);
     
-
-
                 if(!TryGetConnectionPoints<IntersectionConnection>(item,out var points,out var prev,out var next,0.5f,first ? 0.5f : 0))
                     continue;
 
@@ -597,14 +604,54 @@ public class RoadSceneGUIController
                         prevPoints[item.connection].Connect(item.points,AddPoints);
                 }
                 else
-                {
                     prevPoints.Add(item.connection,item.points);
-                }
             }
 
             connectionPoints.ReversePoints();
         }
     }
+    private void ConnectGraph(Dictionary<ConnectionBase,ConnectionCuvers> graph)
+    {       
+        foreach(var item in graph)
+        {
+            if(!(item.Key is RoadConnection roadConnection) || item.Value.JoinPointsAreZeros()) 
+                continue;
+            if(roadConnection.nodeB.TryGetSecondMainConnection(roadConnection,out var next))
+            {  
+                bool hasPrev = roadConnection.nodeA.TryGetSecondMainConnection(roadConnection,out _);
+                var nextCurves = graph[next];
+
+
+
+            //    StringBuilder sb = new StringBuilder();
+            //     foreach(var i in item.Value.curves)
+            //        sb.Append($"  [{i.JoinPoint}, {i.points.Count} |||  {i.nextConnection}]");
+
+
+            //    Debug.Log(item.Key +" points " + sb.ToString()); 
+
+                for(int i = 0; i < item.Value.curves.Count; i++)
+                {
+                    var curve = item.Value.curves[i];
+                    if(curve.nextConnection < 0 || curve.nextConnection >= nextCurves.curves.Count) continue;
+
+                    int count;
+                    int joinPoint = curve.JoinPoint;
+                    if(hasPrev)
+                        count = joinPoint;
+                    else
+                        count = curve.points.Count - joinPoint;
+
+                    Debug.Log(i  + " count " + curve.nextConnection);
+                
+
+                    nextCurves.curves[curve.nextConnection].points.InsertRange(0,curve.points.GetRange(curve.points.Count - count,count));
+                    curve.points.RemoveRange(curve.points.Count - count,count);
+                }
+            }
+        }
+    }
+
     private List<Vector3> GetFirstHalf(List<Vector3> x)
     {
         int half = x.Count / 2; 
@@ -619,20 +666,8 @@ public class RoadSceneGUIController
     {
         to.InsertRange(0,from);
     }    
-    private void InsertReversedPoints(List<Vector3> from,List<Vector3> to)
-    {
-        from.Reverse();
-        to.InsertRange(0,from);
-        from.Reverse();
-    }
     private void AddPoints(List<Vector3> from,List<Vector3> to)
     {
         to.AddRange(from);
     }    
-    private void AddReversedPoints(List<Vector3> from,List<Vector3> to)
-    {
-        from.Reverse();
-        to.AddRange(from);
-        from.Reverse();
-    }
 }

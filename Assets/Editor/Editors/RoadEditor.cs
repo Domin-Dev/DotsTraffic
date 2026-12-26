@@ -44,8 +44,6 @@ public class RoadEditor : Editor
         editorController.InspectorUpdate();
     }
 
-
-
     [Shortcut("TrafficTools/ConnectNodes",typeof(SceneView), KeyCode.Q, ShortcutModifiers.Control)]
     private static void ConnectNodes()
     {

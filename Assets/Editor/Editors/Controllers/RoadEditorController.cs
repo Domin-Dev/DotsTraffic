@@ -144,7 +144,7 @@ public class RoadEditorController
     public void ConnectNodes()
     {
         if(selectedType == typeof(RoadNode) && selectedObjects.Count > 1)
-            (selectedObjects[0] as RoadNode).ConnectRoad(selectedObjects[1] as RoadNode);
+            RecordAction(road,"Connect Nodes",() => (selectedObjects[0] as RoadNode).ConnectRoad(selectedObjects[1] as RoadNode));  
     }
     public void DisconnectNodes()
     {
@@ -259,7 +259,6 @@ public class RoadEditorController
     }
     private void SelectObject(ISelectable obj)
     {
-        Debug.Log("update " + obj.ToString());
         selectedObjects.Clear();
         selectedObjects.Add(obj);
         selectedType = obj.GetType();
@@ -267,8 +266,6 @@ public class RoadEditorController
        // Repaint();
         RepaintAll();
 
-
-        Debug.Log(Selected.ToString() + " uwa");
     }
     private void SelectMultipleObjects(ISelectable obj)
     {

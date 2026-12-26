@@ -50,7 +50,7 @@ public class RoadPointTools : Overlay, ITransientOverlay
 
         #region Handle Modes
         handleModes = new RadioButtonGroup("Handle Mode",new List<string>(Enum.GetNames(typeof(HandleMode))));
-        handleModes.value = (int)RoadEditor.editorController?.selectedHandleMode;
+        handleModes.value = RoadEditor.isOpen ? (int)RoadEditor.editorController.selectedHandleMode : 0;
         handleModes.RegisterValueChangedCallback((e) => { RoadEditor.editorController?.ChangeHandleMode((HandleMode)e.newValue,false); });
         #endregion
 
@@ -149,7 +149,7 @@ public class RoadPointTools : Overlay, ITransientOverlay
     }
     private void MultipleSelectedPoints()
     {
-        SetVisible(false);
+        SetVisible(false,true);
         handleFields.Clear();
 
         disconnectButton.style.display = DisplayStyle.Flex;
@@ -157,11 +157,15 @@ public class RoadPointTools : Overlay, ITransientOverlay
         deleteButton.style.display = DisplayStyle.Flex;
         duplicateButton.style.display = DisplayStyle.None;
     }
-    private void SetVisible(bool value)
+    private void SetVisible(bool value,bool handleModesVisible)
     {
         positionFields.visible = value;  
-        handleModes.visible = value;
+        handleModes.visible = handleModesVisible;
         handleFields.visible = value;
+    }
+    private void SetVisible(bool value)
+    {
+        SetVisible(value,value);
     }
     #endregion
 }
