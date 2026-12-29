@@ -125,7 +125,7 @@ public class RoadSceneGUIController
                     if(type.Greater(type2))
                     {
                         for (int i = 0; i < count2; i++)
-                            toAdd.Add((startIndex,connection.curves[startIndex2 + i]));
+                            toAdd.Add((startIndex+i,connection.curves[startIndex2 + i]));
                         startIndex2 = next2;
                         count2 = connection.ReadNextType(startIndex2,out next2, out type2);
                     } 
@@ -395,8 +395,15 @@ public class RoadSceneGUIController
         foreach(var i in graph)
         {
             bool isSelected = controller.IsSelected(i.Key);
+            int k = 0;
             foreach(var p in i.Value.curves)
+            {
+              //  if(k == 0)
                 func(isSelected,p);
+
+
+                k++;
+            }
         }
     }
     public void VisitArrowPoints(Action<Vector3,(Vector3 position,Quaternion quaternion,bool forward)[]> drawArrows)
@@ -568,9 +575,6 @@ public class RoadSceneGUIController
     
         bool firstHalf = false, secondHalf = false;
 
-
-        
-
         if(prevConnection != null)
         {     
                
@@ -586,7 +590,6 @@ public class RoadSceneGUIController
                 prevPoints.Add(prevConnection,new ConnectionCurves(connectionPoints,GetFirstHalf));
             }
         }
-
 
         connectionPoints.SetCore();
         if(prevPoints.ContainsKey(connection))
@@ -861,9 +864,9 @@ public class RoadSceneGUIController
 
                 Debug.Log(curve.isCore +  " " +indexFrom + " " + indexTo + $"{count}   ---  {curve.JoinPoint}  ||  { curve.points.Count}");
 
-        to.curves[indexTo].points.InsertRange(0,curve.points.GetRange(curve.points.Count - toMove,toMove));
+       to.curves[indexTo].points.InsertRange(0,curve.points.GetRange(curve.points.Count - toMove,toMove));
        count = math.max(count-1,0);
-       from.curves[indexFrom].points.RemoveRange(curve.points.Count - count,count);
+      from.curves[indexFrom].points.RemoveRange(curve.points.Count - count,count);
     }
 
     private List<Vector3> GetFirstHalf(List<Vector3> x)
