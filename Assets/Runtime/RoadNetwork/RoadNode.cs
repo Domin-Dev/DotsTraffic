@@ -55,8 +55,7 @@ public class RoadNode : ISelectable
     public void ConnectRoad(RoadNode roadNode)
     {
         var link = roadNode.links.FirstOrDefault();
-        Debug.Log("dziala" + " " + (link == null) + " " + link?.IsNodeB(roadNode));
-       
+  
         if(link == null || link.IsNodeB(roadNode))
             Connect(new RoadConnection(roadNode,this));
         else

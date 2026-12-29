@@ -1,7 +1,9 @@
 public enum CurveType
 {
-    ForwardLane = 0,
-    MedianStrip = 1,
-    BackwardLane = 2,
-    IntersectionLane = 3,
+    None = 0,
+    ForwardLane = 1,
+    MedianStrip = 2,
+    BackwardLane = 3,
+    IntersectionLaneA = 4,
+    IntersectionLaneB = 5,
 };

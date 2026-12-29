@@ -7,12 +7,12 @@ public static class CurveTypeExtensions
         if(curveType1 == curveType2)
             return true;
 
-        return (curveType1 == CurveType.IntersectionLane && curveType2.IsConnectionLane()) ||
-         (curveType2 == CurveType.IntersectionLane && curveType1.IsConnectionLane()); 
+        return (curveType1.IsIntersectionLane() && curveType2.IsConnectionLane()) ||
+         (curveType2.IsIntersectionLane() && curveType1.IsConnectionLane()); 
     }    
     public static bool Greater(this CurveType curveType1,CurveType curveType2)
     {
-        if(curveType1 == CurveType.IntersectionLane || curveType2 == CurveType.IntersectionLane)
+        if(curveType1.IsIntersectionLane() || curveType2.IsIntersectionLane())
             return false;
 
         return curveType1 > curveType2;
@@ -20,5 +20,9 @@ public static class CurveTypeExtensions
     private static bool IsConnectionLane(this CurveType curveType)
     {
         return curveType == CurveType.ForwardLane || curveType == CurveType.BackwardLane;
+    }  
+    private static bool IsIntersectionLane(this CurveType curveType)
+    {
+        return curveType == CurveType.IntersectionLaneA || curveType == CurveType.IntersectionLaneB;
     }
 }

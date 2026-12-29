@@ -57,7 +57,7 @@ public static class BezierUtility
         List<Vector3> rawOffsetPoints = new List<Vector3>();
         range = math.clamp(range,0,1f);
     
-        float segmentsRange = (int)(range * segments);
+        int segmentsRange = (int)(range * segments);
         float segmentOffset = range * 1f /(float)segmentsRange;
         int start = (int)Math.Ceiling(startOffset / segmentOffset);
         segmentsRange = math.min(segments,start + segmentsRange);

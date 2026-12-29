@@ -6,6 +6,7 @@ using UnityEngine.XR;
 public class RoadEditorSettings : ScriptableObject
 {
     [Header("Road")]
+    public Color SelectedMedianStripColor =  Color.white;
     public Color MedianStripColor = Color.red;
     public Color LaneColor = Color.white;
     [Space]
@@ -72,8 +73,9 @@ public class RoadEditorSettings : ScriptableObject
             case CurveType.ForwardLane:
                 return IsSelected ? SelectedForwardLaneColor : ForwardLaneColor;
             case CurveType.MedianStrip:
-                return MedianStripColor;
-            case CurveType.IntersectionLane: 
+                return IsSelected ? SelectedMedianStripColor : MedianStripColor;
+            case CurveType.IntersectionLaneA: 
+            case CurveType.IntersectionLaneB: 
                 return IsSelected ? SelectedIntersectionConnectionColor : IntersectionConnectionColor;
         }  
         return Color.white;
