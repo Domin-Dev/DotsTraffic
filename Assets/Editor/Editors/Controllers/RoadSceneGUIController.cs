@@ -166,6 +166,7 @@ public class RoadSceneGUIController
                 var newIndex = value.JoinPoint;
                 if(newIndex >= 0)
                 {
+                    Debug.Log(i + " " + rangeIndexes.Length);
                     var index = rangeIndexes[i];
                     if(newIndex <= index)
                         rangeIndexes[i] = newIndex;
@@ -267,35 +268,23 @@ public class RoadSceneGUIController
         private void Connect(ConnectionMode mode,ConnectionCurves fromCuvers,int indexFrom,int indexTo)
         {
             var from = fromCuvers.curves[indexFrom];
-
             var to = curves[indexTo];
             if(to.type != from.type && to.type == CurveType.MedianStrip)
                 to.type = from.type;
 
-
             int joinPoint = from.points.Count;
-            int cutStart = -1;
-            int cutEnd =-1;
             Connect(mode,from.points,to.points);   
-            
-            
-            if(BezierUtility.RemoveSelfIntersections(to.points,out cutStart,out cutEnd))
+            if(BezierUtility.RemoveSelfIntersections(to.points,out int cutStart,out int cutEnd))
             {
                 if(BezierUtility.RemoveSelfIntersections(to.points, out int cutStart2,out  int cutEnd2))
                     cutStart = cutStart2;
             }
             
-
             if(cutStart >= 0)
-            {
                 joinPoint = joinPoint - (math.min(joinPoint,cutEnd) -cutStart) + 1;
-                Debug.Log("mode  cut : " + joinPoint + " " + cutEnd + " " + cutStart);    
-            }
-
+            
             to.JoinPoint = EntireConnection ? to.points.Count - joinPoint : joinPoint;
-            to.isCore = true;
-           
-            Debug.Log(to.points.Count +" join " + EntireConnection + " " + joinPoint + " " + to.JoinPoint);
+            to.isCore = true;         
             curves[indexTo] = to;
         }
         private void Connect(ConnectionMode mode,List<Vector3> from,List<Vector3> to)
@@ -304,20 +293,12 @@ public class RoadSceneGUIController
             {
                 case ConnectionMode.Add : 
                     if(to.Last() == from.First())
-                    {
-                        Debug.Log("cut " + " removeat");
                         from.RemoveAt(0);
-                    }
-                    
                     to.AddRange(from);
                     break;
                 case ConnectionMode.Insert : 
                     if(from.Last() == to.First())
-                    {
-                        Debug.Log("cut " + " removeat");
                         to.RemoveAt(0);
-                    }
-
                     to.InsertRange(0,from);
                     break;
             }
@@ -390,6 +371,7 @@ public class RoadSceneGUIController
         road.rootNode.VisitEdges((ConnectionBase connection) => {BuildCurve(graph,connection); });
         ConnectGraph(graph);
     }
+
     public void VisitGraph(Action<bool,CurvePoints> func)
     {
         foreach(var i in graph)
@@ -515,7 +497,7 @@ public class RoadSceneGUIController
         }
         return values.ToArray();
     }
-    private bool TryGetConnectionPoints<T>(ConnectionBase connection,out ConnectionCurves connectionPoints,out ConnectionBase prevConnection, out ConnectionBase nextConnection, float range = 1f,float startOffset = 0f) where T : ConnectionBase
+    private bool TryGetConnectionPoints<T>(ConnectionBase connection,out ConnectionCurves connectionPoints,out ConnectionBase prevConnection, out ConnectionBase nextConnection, float range = 1f,float startOffset = 0f, ConnectionDisplayMode mode = ConnectionDisplayMode.Outlines) where T : ConnectionBase
     {
         connectionPoints = default;
         prevConnection = default;
@@ -548,10 +530,7 @@ public class RoadSceneGUIController
         if(nextConnection != null)
             nextEndHandler = road.transform.TransformPoint(nextConnection.GetWorldHandle(second));
 
-        var offsets = settings.GetOffsets<T>(
-            // nextMain == null ? int.MaxValue : nextMain.GetSettings(road).ForwardLaneCount,
-            // prevMain == null ? int.MaxValue : prevMain.GetSettings(road).BackwardLaneCount
-            );
+        var offsets = settings.GetConnectionLanes<T>(mode);
         float start = settings.StartOffset + settings.Offset;
         connectionPoints = new ConnectionCurves();
 
@@ -570,7 +549,7 @@ public class RoadSceneGUIController
     }
     private void BuildCurve(Dictionary<ConnectionBase,ConnectionCurves> prevPoints,ConnectionBase connection)
     {        
-        if(!TryGetConnectionPoints<RoadConnection>(connection,out var connectionPoints,out var prevConnection,out var nextConnection))
+        if(!TryGetConnectionPoints<RoadConnection>(connection,out var connectionPoints,out var prevConnection,out var nextConnection,mode: controller.ConnectionDisplayMode))
             return;
     
         bool firstHalf = false, secondHalf = false;
@@ -642,7 +621,7 @@ public class RoadSceneGUIController
                     continue;
 
                 bool first = item.IsNodeA(connection.nodeB);
-                if(!TryGetConnectionPoints<IntersectionConnection>(item,out var points,out var prev,out var next,0.5f,first ? 0 : 0.5f))
+                if(!TryGetConnectionPoints<IntersectionConnection>(item,out var points,out var prev,out var next,0.5f,first ? 0 : 0.5f,mode: controller.ConnectionDisplayMode))
                     continue;
 
                 connectionCuvers.Add((points,item));
@@ -697,7 +676,7 @@ public class RoadSceneGUIController
 
                 bool first = item.IsNodeB(connection.nodeA);
     
-                if(!TryGetConnectionPoints<IntersectionConnection>(item,out var points,out var prev,out var next,0.5f,first ? 0.5f : 0))
+                if(!TryGetConnectionPoints<IntersectionConnection>(item,out var points,out var prev,out var next,0.5f,first ? 0.5f : 0,mode: controller.ConnectionDisplayMode))
                     continue;
 
 
@@ -715,7 +694,10 @@ public class RoadSceneGUIController
                     points.ReverseCuvers();
                     
                 
+
+                Debug.Log("points "+ points.curves.Count);
                 points.Connect(connectionPoints,ConnectionMode.Insert);
+
                 points.GetRangeIndexes(indexes);  
             }
 
@@ -746,8 +728,8 @@ public class RoadSceneGUIController
     private void ConnectGraph(Dictionary<ConnectionBase,ConnectionCurves> graph)
     {       
         foreach(var item in graph)
-        {
-            if(!(item.Key is RoadConnection roadConnection) || item.Value.JoinPointsAreZeros()) 
+        {             
+            if(!(item.Key is RoadConnection roadConnection)) 
                 continue;
             if(roadConnection.nodeB.TryGetSecondMainConnection(roadConnection,out var next))
             {  
@@ -757,67 +739,31 @@ public class RoadSceneGUIController
                 StringBuilder sb = new StringBuilder();
                 foreach(var i in item.Value.curves)
                    sb.Append($"  [{i.isCore} - {i.JoinPoint}, {i.points.Count} ||| ]");
-
-
                 Debug.Log(item.Key +" points " + sb.ToString()); 
+
 
                 int index = 0,index2 = 0;
                 int count = item.Value.ReadNextType(index,out var nextIndex,out var type);
                 int count2 = nextCurves.ReadNextType(index2,out var nextIndex2,out var type2);
                 
-                item.Value.CoreIsOneWay(out var oneWayType);
-                nextCurves.CoreIsOneWay(out var oneWayType2);
-
-
+                int k = 0;
                 while(index2 >= 0)
                 {   
-                    Debug.Log(type + " count " + count + " " + count2);    
-
-                    int oneWay = oneWayType == type && count != item.Value.curves.Count ? 1 : 0;
-                    int oneWay2 = oneWayType2 == type2 && count2 != nextCurves.curves.Count  ? 1 : 0;  
-
                     if(type.Compare(type2))
                     {
                         int diff = count2 - count;
-                        
+                        float min = math.min(count,count2);
+
                         if(type == CurveType.ForwardLane || type2 == CurveType.ForwardLane)
                         {
-                            float min = math.min(count,count2);
-
-                            Debug.Log(min);
                             for (int i = 1 ; i < min + 1; i++)
                                 Connect(hasPrev,index + count - i,index2 + count2 - i,item.Value,nextCurves);  
                         }                       
                         else 
                         {
-                            int min = math.min(count,count2);
                             for (int i = 0; i < min; i++)
                                 Connect(hasPrev,index+i,index2+i,item.Value,nextCurves);  
                         } 
-
-                        // if(type == CurveType.ForwardLane || type2 == CurveType.ForwardLane)
-                        // {
-                        //     count2++;
-                        //     for (int i = 1 ; i < math.min(count,count2 ) + 1; i++)
-                        //        // Connect(hasPrev,index + count -i - 1 , index2 + count2 -i,item.Value,nextCurves);  
-                        //         Connect(hasPrev,index + count -i , index2 + count2 -i,item.Value,nextCurves);  
- 
-                        // } 
-                        // else if(type == CurveType.MedianStrip)
-                        // {
-                        //     Debug.Log("dzia");
-                        //     int min = math.min(count,count2);
-                        //     for (int i = 0; i < min; i++)
-                        //         Connect(hasPrev,index+i,index2-1+i,item.Value,nextCurves);  
-                        // } 
-                       // /EntireConnection ? to.points.Count - joinPoint :/ else 
-                        // {
-
-                        //     Debug.Log("dzia");
-                        //     int min = math.min(count,count2+oneWay);
-                        //     for (int i = 0; i < min; i++)
-                        //         Connect(hasPrev,index+i,index2+i-oneWay,item.Value,nextCurves);  
-                        // }
 
                         index = nextIndex;
                         index2 = nextIndex2;
@@ -826,6 +772,7 @@ public class RoadSceneGUIController
                     }
                     else
                     {
+            
                         if(type.Greater(type2))
                         {
                             index2 = nextIndex2;
@@ -835,7 +782,17 @@ public class RoadSceneGUIController
                         {
                             index = nextIndex;
                             count = item.Value.ReadNextType(index,out nextIndex, out type);
+                            if(index < 0)
+                                break;
                         }
+                    }
+
+
+                    k++;
+                    if(k > 50)
+                    {
+                        Debug.Log("loop !!!");
+                        break;
                     }
                 }
             }
@@ -864,9 +821,9 @@ public class RoadSceneGUIController
 
                 Debug.Log(curve.isCore +  " " +indexFrom + " " + indexTo + $"{count}   ---  {curve.JoinPoint}  ||  { curve.points.Count}");
 
-       to.curves[indexTo].points.InsertRange(0,curve.points.GetRange(curve.points.Count - toMove,toMove));
-       count = math.max(count-1,0);
-      from.curves[indexFrom].points.RemoveRange(curve.points.Count - count,count);
+        to.curves[indexTo].points.InsertRange(0,curve.points.GetRange(curve.points.Count - toMove,toMove));
+        count = math.max(count-1,0);
+        from.curves[indexFrom].points.RemoveRange(curve.points.Count - count,count);
     }
 
     private List<Vector3> GetFirstHalf(List<Vector3> x)

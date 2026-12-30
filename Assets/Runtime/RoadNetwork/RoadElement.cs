@@ -35,14 +35,14 @@ public class RoadElement : MonoBehaviour
         if(roadNode == null) return;
         if(roadNode.links.Count <= 1)
         {
-            var link = roadNode.links.FirstOrDefault();
+            var link = roadNode.GetRoadConnection();
             Vector3 localHandle = link == null ? Vector3.right : link.GetLocalHandle(roadNode);
             RoadNode node = new RoadNode(roadNode.Position - localHandle * 2f);
 
             if(link == null || link.IsNodeB(roadNode))
-                roadNode.ConnectRoad(roadNode,node,-localHandle,localHandle);  
+                roadNode.ConnectRoad(roadNode,node,-localHandle,localHandle,link == null ? null : link.settings);  
             else
-                roadNode.ConnectRoad(node,roadNode,localHandle,-localHandle);  
+                roadNode.ConnectRoad(node,roadNode,localHandle,-localHandle,link == null ? null : link.settings);  
         }
         else if(roadNode.MainConnectionsCount == 0)
         {

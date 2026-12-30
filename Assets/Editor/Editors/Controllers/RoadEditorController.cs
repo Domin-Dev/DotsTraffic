@@ -9,7 +9,9 @@ public class RoadEditorController
 {
     public static event Action<SelectionController> OnSelectionChanged;
     private static Visibility visibility = Visibility.All;
+    private static ConnectionDisplayMode connectionDisplayMode = ConnectionDisplayMode.Outlines;
     public Visibility Visibility { get => visibility; set => visibility = value;}
+    public ConnectionDisplayMode ConnectionDisplayMode  { get => connectionDisplayMode; set => connectionDisplayMode = value;}
 
     public HandleMode selectedHandleMode { private set; get; } = HandleMode.Free;    
     public ISelectable Selected => selectedObjects[0];

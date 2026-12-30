@@ -18,7 +18,7 @@ public class RoadEditorGUI
     }
     public void DrawInspector()
     {      
-        DrawEditorOptions();
+        DrawDisplaySettings();
         DrawProperties();     
         EditorGUILayout.Separator();
         EditorGUILayout.Separator();
@@ -27,19 +27,13 @@ public class RoadEditorGUI
             controller.AddPoint();          
         DrawEditorSettings();
     }
-    private void VisibilityToggle(ref Visibility flags,Visibility theFlag,string text,float width)
+
+    private void DrawVisibilitySettings()
     {
-        bool hasFlag = flags.HasFlag(theFlag);
-        if(hasFlag != GUILayout.Toggle(hasFlag,text,GUI.skin.button,GUILayout.Width(width)))
-            flags ^= theFlag;
-    }
-    private void DrawEditorOptions()
-    {
-        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-        EditorGUILayout.LabelField(new GUIContent("Visibility Settings",CustomEditorIcons.Visibility),EditorStyles.boldLabel);
         float width = EditorGUIUtility.currentViewWidth / 3f;
         width -= GUI.skin.button.margin.horizontal * 2;
-
+       
+        EditorGUILayout.LabelField("Visibility");
         EditorGUI.BeginChangeCheck(); 
         EditorGUILayout.BeginHorizontal();
         var visibility = controller.Visibility;
@@ -56,9 +50,35 @@ public class RoadEditorGUI
 
         if(EditorGUI.EndChangeCheck())
         {
-            SceneView.RepaintAll();
             controller.Visibility = visibility;
+            SceneView.RepaintAll();
         }
+    }
+    private void DrawConnectionDisplaySettings()
+    {
+        EditorGUILayout.LabelField("Connection Display Mode");
+        EditorGUI.BeginChangeCheck();
+        int connectionDisplayMode = GUILayout.Toolbar((int)controller.ConnectionDisplayMode,Enum.GetNames(typeof(ConnectionDisplayMode)));
+        if(EditorGUI.EndChangeCheck())
+        {
+            controller.ConnectionDisplayMode = (ConnectionDisplayMode)connectionDisplayMode;
+            controller.sceneGUIController.RebuildGraph();
+            SceneView.RepaintAll();
+        }
+    }
+    private void VisibilityToggle(ref Visibility flags,Visibility theFlag,string text,float width)
+    {
+        bool hasFlag = flags.HasFlag(theFlag);
+        if(hasFlag != GUILayout.Toggle(hasFlag,text,GUI.skin.button,GUILayout.Width(width)))
+            flags ^= theFlag;
+    }
+    private void DrawDisplaySettings()
+    {
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+        EditorGUILayout.LabelField(new GUIContent("Display Settings",CustomEditorIcons.Visibility),EditorStyles.boldLabel);
+
+        DrawConnectionDisplaySettings();
+        DrawVisibilitySettings();
 
         EditorGUILayout.EndVertical();
         EditorGUILayout.Separator();
@@ -115,6 +135,7 @@ public class RoadEditorGUI
         if(EditorGUI.EndChangeCheck())
         {
             settingsController.SetIntersectionType((IntersectionType)newValue);
+            
         }
 
         if(mixedValue)
@@ -261,5 +282,4 @@ public class RoadEditorGUI
             return null;
         });  
     }
-
 }

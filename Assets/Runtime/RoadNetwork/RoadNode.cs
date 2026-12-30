@@ -61,10 +61,13 @@ public class RoadNode : ISelectable
         else
             Connect(new RoadConnection(this,roadNode));
     }
-    public void ConnectRoad(RoadNode roadNodeA,RoadNode roadNodeB,Vector3 handleA, Vector3 handleB)
+    public void ConnectRoad(RoadNode roadNodeA,RoadNode roadNodeB,Vector3 handleA, Vector3 handleB, RoadConnectionSettings settings = null)
     {
-        Connect(new RoadConnection(roadNodeA,roadNodeB,handleA,handleB));
+        var temp = new RoadConnection(roadNodeA,roadNodeB,handleA,handleB);
+        if(settings != null) temp.settings = settings;
+        Connect(temp);
     } 
+
     public void Connect(ConnectionBase roadConnection)
     {
         if(!roadConnection.Contains(this)) return;
@@ -120,7 +123,7 @@ public class RoadNode : ISelectable
     }
     public RoadConnection GetRoadConnection()
     {
-        if(links.Count < 3) return default;
+        if(links.Count > 2) return default;
         return links.FirstOrDefault(x => x is RoadConnection) as RoadConnection;
     }    
     public RoadConnection[] GetRoadConnections()
