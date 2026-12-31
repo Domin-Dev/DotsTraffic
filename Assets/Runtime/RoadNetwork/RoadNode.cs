@@ -67,7 +67,6 @@ public class RoadNode : ISelectable
         if(settings != null) temp.settings = settings;
         Connect(temp);
     } 
-
     public void Connect(ConnectionBase roadConnection)
     {
         if(!roadConnection.Contains(this)) return;
@@ -202,6 +201,23 @@ public class RoadNode : ISelectable
             return false;
         });
     }
+    private void Visit(Func<HashSet<RoadNode>,Stack<NodeVisit>,NodeVisit,bool> action)
+    {
+        if(action == null) return;
+        var visited = new HashSet<RoadNode>();
+        var stack = new Stack<NodeVisit>();
+        stack.Push(new NodeVisit(this));
+
+        while (stack.Count > 0)
+        {
+            var node = stack.Pop();
+            if (!visited.Add(node.node))
+                continue;       
+            if(action.Invoke(visited,stack,node))
+                return;
+        }
+    }
+
     #endregion
     public void SwitchConnections(RoadNode newNode = null)
     {
@@ -243,23 +259,7 @@ public class RoadNode : ISelectable
         averageVector /= links.Count;
         return averageVector;
     }
-    private void Visit(Func<HashSet<RoadNode>,Stack<NodeVisit>,NodeVisit,bool> action)
-    {
-        if(action == null) return;
-        var visited = new HashSet<RoadNode>();
-        var stack = new Stack<NodeVisit>();
-        stack.Push(new NodeVisit(this));
-
-        while (stack.Count > 0)
-        {
-            var node = stack.Pop();
-            if (!visited.Add(node.node))
-                continue;       
-            if(action.Invoke(visited,stack,node))
-                return;
-        }
-    }
-
+    #region ISelectable
     public ISelectable GetElement(int index)
     {
         if(index >= 0 && index < links.Count)
@@ -270,4 +270,5 @@ public class RoadNode : ISelectable
     {
         return links.Select(x => x.ToString()).ToArray();
     }
+    #endregion
 }

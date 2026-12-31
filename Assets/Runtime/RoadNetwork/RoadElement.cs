@@ -40,9 +40,9 @@ public class RoadElement : MonoBehaviour
             RoadNode node = new RoadNode(roadNode.Position - localHandle * 2f);
 
             if(link == null || link.IsNodeB(roadNode))
-                roadNode.ConnectRoad(roadNode,node,-localHandle,localHandle,link == null ? null : link.settings);  
+                roadNode.ConnectRoad(roadNode,node,-localHandle,localHandle,link == null ? null : link.settings?.Clone());  
             else
-                roadNode.ConnectRoad(node,roadNode,localHandle,-localHandle,link == null ? null : link.settings);  
+                roadNode.ConnectRoad(node,roadNode,localHandle,-localHandle,link == null ? null : link.settings?.Clone());  
         }
         else if(roadNode.MainConnectionsCount == 0)
         {
@@ -62,33 +62,7 @@ public class RoadElement : MonoBehaviour
     public void AddPoint()
     {
         rootNode.VisitFirstLeaf(node => DuplicatePoint(node));
-    }
-    // public void CreateIntersection(RoadNode node)
-    // {
-    //     if(node.TryGetRoadConnectionsAB(out RoadConnection connectionA, out RoadConnection connectionB))
-    //     {           
-    //         var handleA = connectionA.GetLocalHandle(node);
-    //         var handleB = connectionB.GetLocalHandle(node);
-    //         RoadNode roadNodeA = new RoadNode(node.Position + handleA.normalized * 2);
-    //         RoadNode roadNodeB = new RoadNode(node.Position + handleB.normalized * 2);
-    //         var connectionNodeA = connectionA.GetSecond(node);
-    //         var connectionNodeB = connectionB.GetSecond(node);
-
-    //         if(node == rootNode)
-    //             rootNode = roadNodeA;
-
-    //         connectionNodeA.RemoveConnectionsWithNode(node);
-    //         connectionNodeA.ConnectRoad(roadNodeA,connectionNodeA,handleA,connectionA.GetLocalHandle(connectionNodeA));
-    //         connectionNodeB.RemoveConnectionsWithNode(node);
-    //         connectionNodeB.ConnectRoad(connectionNodeB,roadNodeB,connectionB.GetLocalHandle(connectionNodeB),handleB);
-
-    //         RoadNode roadNode = new RoadNode((roadNodeA.Position + roadNodeB.Position) / 2f + Vector3.Cross(Vector3.up,roadNodeA.Position - roadNodeB.Position));
-
-    //         roadNodeA.Connect(new IntersectionConnection(roadNodeA,roadNodeB));
-    //         roadNodeA.Connect(new IntersectionConnection(roadNodeA,roadNode));
-    //         roadNodeB.Connect(new IntersectionConnection(roadNodeB,roadNode));
-    //     }
-    // }        
+    }     
     public void CreateIntersection(RoadNode node)
     {
         if(node.TryGetRoadConnectionsAB(out RoadConnection connectionA, out RoadConnection connectionB))
@@ -121,5 +95,10 @@ public class RoadElement : MonoBehaviour
             roadNodeB.Connect(new IntersectionConnection(intersection,roadNodeB,roadNode,normalizedHandleA,cross));
         }
     }    
+
+    public void CreateGraph()
+    {
+        
+    }
 }
 

@@ -22,7 +22,6 @@ public struct HandleStyle
         this.NormalColor = normalColor;
         this.SelectedColor = selectedColor;
     }
-
     public HandleStyle(Color normalColor,Color selectedColor,float normalSize,float selectedSize,HandleType handleType = HandleType.Sphere)
     {
         this.HandleType = handleType;

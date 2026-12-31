@@ -134,9 +134,6 @@ public class SubSceneGenerator : MonoBehaviour
         EditorSceneManager.SaveScene(scene);
         EditorSceneManager.CloseScene(scene, true);  
     }
-#endif
-
-
     public void OnDrawGizmos()
     {
         if(bakedRoadElements == null) return;
@@ -148,5 +145,7 @@ public class SubSceneGenerator : MonoBehaviour
             Handles.DrawAAPolyLine(BezierUtility.GetOffsetBezier(i.startPoint,i.startHandler, i.endHandler,i.endPoint,null,null, i.width * 0.5f, 30).ToArray());
         }
     }
+
+    #endif
 }
 

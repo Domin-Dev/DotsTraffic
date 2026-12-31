@@ -60,4 +60,8 @@ public class RoadConnectionSettings : IConnectionSettings
         this.LaneWidth = LaneWidth;
         this.Offset = Offset;
     }
+    public RoadConnectionSettings Clone()
+    {
+        return new RoadConnectionSettings(this);
+    }
 }
