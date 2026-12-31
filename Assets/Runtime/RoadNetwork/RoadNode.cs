@@ -78,9 +78,48 @@ public class RoadNode : ISelectable
         if(!roadNode.links.Any(x => x.Contains(this)))
             roadNode.links.Add(roadConnection);
     }
+    public void RemoveConnectionsWithNode(RoadNode node)
+    {
+        var list = links.FindAll( x => x.Contains(node));
+        foreach(var element in list)
+        {
+            links.Remove(element);
+            node.links.Remove(element);
+        }
+    }
+    public void SwitchConnections(RoadNode newNode = null)
+    {
+        foreach(var link in links)
+        {
+            RoadNode node = link.GetSecond(this);
+            var list = node.links;
+            var connection = list.FirstOrDefault(x => x.Contains(this));
+            if(connection != null)
+            {
+                if(newNode == null || newNode == node)
+                {
+                    list.Remove(connection);
+                }
+                else
+                {
+                    connection.ReplaceNode(this,newNode);
+                    newNode.links.Add(connection);
+                }
+            }
+        } 
+        links.Clear();
+    }
+    public Vector3 GetAverageVector()
+    {
+        if(links.Count == 0) return default;
+        Vector3 averageVector = links[0].GetLocalHandle(this);
+        for(int i = 1; i < links.Count; i++)
+            averageVector += links[i].GetLocalHandle(this); 
+        averageVector /= links.Count;
+        return averageVector;
+    }
     #endregion
     #region GetConnections
-
     public bool TryGetSecondMainConnection(RoadConnection roadConnection,out RoadConnection second)
     {
         if(roadConnection.Contains(this) && TryGetRoadConnectionsAB(out var A,out var B))
@@ -219,46 +258,6 @@ public class RoadNode : ISelectable
     }
 
     #endregion
-    public void SwitchConnections(RoadNode newNode = null)
-    {
-        foreach(var link in links)
-        {
-            RoadNode node = link.GetSecond(this);
-            var list = node.links;
-            var connection = list.FirstOrDefault(x => x.Contains(this));
-            if(connection != null)
-            {
-                if(newNode == null || newNode == node)
-                {
-                    list.Remove(connection);
-                }
-                else
-                {
-                    connection.ReplaceNode(this,newNode);
-                    newNode.links.Add(connection);
-                }
-            }
-        } 
-        links.Clear();
-    }
-    public void RemoveConnectionsWithNode(RoadNode node)
-    {
-        var list = links.FindAll( x => x.Contains(node));
-        foreach(var element in list)
-        {
-            links.Remove(element);
-            node.links.Remove(element);
-        }
-    }
-    public Vector3 GetAverageVector()
-    {
-        if(links.Count == 0) return default;
-        Vector3 averageVector = links[0].GetLocalHandle(this);
-        for(int i = 1; i < links.Count; i++)
-            averageVector += links[i].GetLocalHandle(this); 
-        averageVector /= links.Count;
-        return averageVector;
-    }
     #region ISelectable
     public ISelectable GetElement(int index)
     {

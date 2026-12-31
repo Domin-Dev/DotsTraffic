@@ -28,7 +28,7 @@ public class RoadEditorSceneGUI
         roadSceneGUIController.VisitGraph((isSelected,curve) =>
         {
             Handles.color = roadEditorSettings.GetColor(curve.type,isSelected);
-            Handles.DrawAAPolyLine(curve.points.ToArray());
+            Handles.DrawAAPolyLine(curve.points);
         });
     }
     private void DrawDirectionArrows()

@@ -1,7 +1,9 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using UnityEngine;
 
+
+
+[InternalBufferCapacity(8)]
 public struct ConnectionPointsA : IBufferElementData
 {
     public float3 Position;

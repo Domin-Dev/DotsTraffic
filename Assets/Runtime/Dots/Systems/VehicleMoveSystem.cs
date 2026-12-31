@@ -11,15 +11,15 @@ public partial struct VehicleMoveSystem : ISystem
 {
     private BufferLookup<ConnectionPointsA> pointsA;
     private BufferLookup<ConnectionPointsB> pointsB;
-    private BufferLookup<RoadConnections> roadConnections;
-    private ComponentLookup<RoadConnectionComponent> connectionLookup;
+    private BufferLookup<Lanes> roadConnections;
+    private ComponentLookup<LaneComponent> connectionLookup;
     public void OnCreate(ref SystemState state)
     {
         state.RequireForUpdate<VehicleComponent>();
         pointsA = SystemAPI.GetBufferLookup<ConnectionPointsA>(true);
         pointsB = SystemAPI.GetBufferLookup<ConnectionPointsB>(true);
-        connectionLookup = SystemAPI.GetComponentLookup<RoadConnectionComponent>(true);
-        roadConnections = SystemAPI.GetBufferLookup<RoadConnections>(true);
+        connectionLookup = SystemAPI.GetComponentLookup<LaneComponent>(true);
+        roadConnections = SystemAPI.GetBufferLookup<Lanes>(true);
     }
     public void OnUpdate(ref SystemState state)
     {
@@ -64,8 +64,8 @@ public partial struct VehicleMoveSystem : ISystem
                         
                         var buffer = roadConnections[nodeEntity];
                         var newConnection =  buffer[UnityEngine.Random.Range(0,buffer.Length)];
-                        vehicle.ValueRW.CurrentRoadConnection =  newConnection.Connection;
-                        vehicle.ValueRW.directionA = connectionLookup[newConnection.Connection].nodeB == nodeEntity;
+                        vehicle.ValueRW.CurrentRoadConnection =  newConnection.lane;
+                        vehicle.ValueRW.directionA = connectionLookup[newConnection.lane].nodeB == nodeEntity;
                     }
                     else
                         nextPointIndex++;

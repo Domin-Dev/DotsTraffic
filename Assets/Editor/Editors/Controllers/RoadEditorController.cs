@@ -9,7 +9,8 @@ public class RoadEditorController
 {
     public static event Action<SelectionController> OnSelectionChanged;
     private static Visibility visibility = Visibility.All;
-    private static ConnectionDisplayMode connectionDisplayMode = ConnectionDisplayMode.Outlines;
+    public static ConnectionDisplayMode connectionDisplayMode {private set; get; } = ConnectionDisplayMode.Outlines;
+    
     public Visibility Visibility { get => visibility; set => visibility = value;}
     public ConnectionDisplayMode ConnectionDisplayMode  { get => connectionDisplayMode; set => connectionDisplayMode = value;}
 
@@ -18,7 +19,7 @@ public class RoadEditorController
     public IReadOnlyList<ISelectable> SelectedObjects => selectedObjects;
 
     public bool SomethingIsSelected => selectedObjects.Count > 0; 
-    public ConnectionSettingsController RoadConnectionSettings => new ConnectionSettingsController(this,road,!ConnectionSettingsAreOverride(out _),road.settings);
+    public ConnectionSettingsController RoadConnectionSettings => new ConnectionSettingsController(this,road,!ConnectionSettingsAreOverride(out _),road.Settings);
     public RoadSceneGUIController sceneGUIController {private set; get;}
     public IntersectionSettingsController IntersectionSettingsController 
     {

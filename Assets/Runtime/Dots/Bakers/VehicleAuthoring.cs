@@ -8,6 +8,7 @@ using UnityEngine;
 public class VehicleAuthoring : MonoBehaviour
 {
     public float Speed;
+    [SerializeField] private AnimationCurve accelerationCurve; 
     public class Baker : Baker<VehicleAuthoring>
     {
         public override void Bake(VehicleAuthoring authoring)

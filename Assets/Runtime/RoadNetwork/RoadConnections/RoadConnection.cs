@@ -7,7 +7,7 @@ public class RoadConnection : ConnectionBase
     public bool DefaultSettings => settings == null;
     public RoadConnectionSettings GetSettings(RoadElement parent)
     {
-        return DefaultSettings ? parent.settings : settings;
+        return DefaultSettings ? parent.Settings : settings;
     }
     public bool CompareSettings(RoadConnectionSettings defaultSettings,RoadConnection roadConnection)
     {

@@ -26,7 +26,7 @@ public class RoadConnectionController
         if(toggle && !HaveMixedValue)
         {
             foreach(var item in connections)
-                if(item.settings == null) item.settings = new RoadConnectionSettings(road.settings);
+                if(item.settings == null) item.settings = new RoadConnectionSettings(road.Settings);
         }
         else
             foreach(var item in connections)

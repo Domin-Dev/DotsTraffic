@@ -9,26 +9,18 @@ using UnityEngine.SceneManagement;
 
 public class SubSceneGenerator : MonoBehaviour
 {
-    [System.Serializable]
-    public struct DebugNode
-    {
-        public float width;
-        public Vector3 startPoint;
-        public Vector3 endPoint;
-        public Vector3 startHandler;
-        public Vector3 endHandler;
-    }
+    [SerializeField] private string subscenePath = "Assets/Scenes/TrafficSubScene.unity";
+    public SubScene Subscene;
+    public LayerMask SurfaceLayer = 1 << 0;
+    public RoadSpace RoadSpace;
 
-    [SerializeField] private string subScenePath = "Assets/Scenes/TrafficSubScene.unity";
-    public SubScene subScene;
-    public LayerMask surfaceLayer = 1 << 0;
-    public RoadSpace roadSpace;
+    #if UNITY_EDITOR
+    [SerializeField][HideInInspector] private Dictionary<ConnectionBase,Lane[]> bakedRoadElements;
     [HideInInspector] public bool editMode = true;
+    #endif
 
     [Header("Vehicle Spawner Settings")]
     [SerializeField] SpawnerSettings spawnerSettings;
-
-    [SerializeField][HideInInspector] private List<DebugNode> bakedRoadElements;
     
     #if UNITY_EDITOR
     public void CreateRoadElement()
@@ -51,16 +43,16 @@ public class SubSceneGenerator : MonoBehaviour
         entitiesReferences.GetComponent<EntitiesReferencesAuthoring>().vehiclePrefab = spawnerSettings.carPrefab.gameObject; 
         SceneManager.MoveGameObjectToScene(entitiesReferences, scene);
 
-        if(EditorSceneManager.SaveScene(scene,subScenePath))
+        if(EditorSceneManager.SaveScene(scene,subscenePath))
         {
             if(EditorSceneManager.CloseScene(scene,true))
             {
-                if(subScene != null)
-                    DestroyImmediate(subScene.gameObject);
+                if(Subscene != null)
+                    DestroyImmediate(Subscene.gameObject);
 
                 var subSceneGameObject = new GameObject("SubScene");
-                subScene = subSceneGameObject.AddComponent<SubScene>();
-                subScene.SceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(subScenePath);
+                Subscene = subSceneGameObject.AddComponent<SubScene>();
+                Subscene.SceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(subscenePath);
             }
         }
         else
@@ -68,33 +60,29 @@ public class SubSceneGenerator : MonoBehaviour
     }
     public void BakeRoadNetwork()
     {
-        if (subScene == null || subScene.SceneAsset == null) return;
+        if (Subscene == null || Subscene.SceneAsset == null)
+        {
+            Debug.LogError("No subscene found. Generate a subscene before baking.");
+            return;
+        } 
         editMode = false;
     
-        Scene scene = SceneManager.GetSceneByPath(AssetDatabase.GetAssetPath(subScene.SceneAsset));
+        Scene scene = SceneManager.GetSceneByPath(AssetDatabase.GetAssetPath(Subscene.SceneAsset));
 
         if (!scene.isLoaded)
-            scene = EditorSceneManager.OpenScene(AssetDatabase.GetAssetPath(subScene.SceneAsset), OpenSceneMode.Additive);
+            scene = EditorSceneManager.OpenScene(AssetDatabase.GetAssetPath(Subscene.SceneAsset), OpenSceneMode.Additive);
 
         for(int i = transform.childCount -1; i >= 0; i--)
         {
             var child = transform.GetChild(i);
             child.SetParent(null);
             var roadElement = child.GetComponent<RoadElement>();
-            roadElement.rootNode.VisitEdges(connection =>
-            {
-                bakedRoadElements.Add(new DebugNode()
-                {
-                    width = roadElement.settings.Width, 
-                    startPoint = child.transform.TransformPoint(connection.nodeA.Position),
-                    endPoint = child.transform.TransformPoint(connection.nodeB.Position),
-                    startHandler = child.transform.TransformPoint(connection.WorldHandleA),
-                    endHandler = child.transform.TransformPoint(connection.WorldHandleB),
-                });
-            });
+            
+            bakedRoadElements = new ();
+            roadElement.BuildGraph(bakedRoadElements,ConnectionDisplayMode.Outlines);
+
             child.AddComponent<RoadElementAuthoring>();
             child.GetComponent<RoadElementAuthoring>().settings = spawnerSettings;
-            
             SceneManager.MoveGameObjectToScene(child.gameObject, scene);
         }
 
@@ -104,19 +92,19 @@ public class SubSceneGenerator : MonoBehaviour
     }
     public void OpenEditMode()
     {
-        if (subScene == null || subScene.SceneAsset == null) return;
+        if (Subscene == null || Subscene.SceneAsset == null) return;
         editMode = true;
     
-        Scene scene = SceneManager.GetSceneByPath(AssetDatabase.GetAssetPath(subScene.SceneAsset));
+        Scene scene = SceneManager.GetSceneByPath(AssetDatabase.GetAssetPath(Subscene.SceneAsset));
 
         if (!scene.isLoaded)
-            scene = EditorSceneManager.OpenScene(AssetDatabase.GetAssetPath(subScene.SceneAsset), OpenSceneMode.Additive);
+            scene = EditorSceneManager.OpenScene(AssetDatabase.GetAssetPath(Subscene.SceneAsset), OpenSceneMode.Additive);
 
         Scene targetScene = gameObject.scene;
         var roadElements = FindObjectsByType<RoadElement>(FindObjectsInactive.Include,FindObjectsSortMode.None);
         foreach(var element in roadElements)
         {
-            if (element.gameObject.scene != subScene.EditingScene)
+            if (element.gameObject.scene != Subscene.EditingScene)
                 continue;
             element.transform.SetParent(null);
             SceneManager.MoveGameObjectToScene(element.gameObject, targetScene);
@@ -125,7 +113,7 @@ public class SubSceneGenerator : MonoBehaviour
             if(element.TryGetComponent<RoadElementAuthoring>(out var component))
                 DestroyImmediate(component);
         }
-        bakedRoadElements.Clear();
+        bakedRoadElements?.Clear();
 
         EditorSceneManager.MarkSceneDirty(targetScene);
         EditorSceneManager.SaveScene(targetScene);      
@@ -137,15 +125,15 @@ public class SubSceneGenerator : MonoBehaviour
     public void OnDrawGizmos()
     {
         if(bakedRoadElements == null) return;
-        foreach(var i in bakedRoadElements)
+        Handles.color = Color.white;
+        foreach(var tab in bakedRoadElements.Values)
         {
-            Handles.color = Color.white;
-            Handles.DrawBezier(i.startPoint,i.endPoint, i.startHandler,i.endHandler, Color.white, null, 5f);   
-            Handles.DrawAAPolyLine(BezierUtility.GetOffsetBezier(i.startPoint,i.startHandler, i.endHandler,i.endPoint,null,null, -i.width * 0.5f, 30).ToArray());
-            Handles.DrawAAPolyLine(BezierUtility.GetOffsetBezier(i.startPoint,i.startHandler, i.endHandler,i.endPoint,null,null, i.width * 0.5f, 30).ToArray());
+            foreach(var lane in tab)
+            {
+                Handles.DrawAAPolyLine(lane.points);
+            }
         }
     }
-
     #endif
 }
 

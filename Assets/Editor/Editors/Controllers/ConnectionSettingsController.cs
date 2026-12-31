@@ -16,7 +16,7 @@ public class ConnectionSettingsController
         this.road = road;
         this.AreOverride = areOverride;
         IsEmpty = settings == null || settings.Length == 0;
-        this.settings = IsEmpty ? new []{road.settings} : settings;  
+        this.settings = IsEmpty ? new []{road.Settings} : settings;  
     }
     public void ChangeToOneWayRoad()
     {

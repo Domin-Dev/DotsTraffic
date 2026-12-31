@@ -24,8 +24,8 @@ public partial struct VehicleSpawnSystem : ISystem
         SystemAPI.Query<RefRO<VehicleSpawner>,EnabledRefRW<SpawnNewVehicles>>())
         {
             int counter = spawner.ValueRO.count;
-            foreach ((RefRO<RoadConnectionComponent> connection,DynamicBuffer<ConnectionVehicles> vehicles,DynamicBuffer<ConnectionPointsA> pointsA,Entity connectionEntity) in
-            SystemAPI.Query<RefRO<RoadConnectionComponent>,DynamicBuffer<ConnectionVehicles>,DynamicBuffer<ConnectionPointsA>>().WithEntityAccess())
+            foreach ((RefRO<LaneComponent> connection,DynamicBuffer<LaneVehicles> vehicles,DynamicBuffer<ConnectionPointsA> pointsA,Entity connectionEntity) in
+            SystemAPI.Query<RefRO<LaneComponent>,DynamicBuffer<LaneVehicles>,DynamicBuffer<ConnectionPointsA>>().WithEntityAccess())
             {
                 if(pointsA.Length < 2) continue;
                 Entity entity = ecb.Instantiate(prefabs.VehicleEntity);
@@ -42,7 +42,7 @@ public partial struct VehicleSpawnSystem : ISystem
                     directionA = true,
                 });
 
-                vehicles.Append(new ConnectionVehicles(){ entity = entity });
+                vehicles.Append(new LaneVehicles(){ entity = entity });
                 counter--;
                 if(counter <= 0)
                     break;

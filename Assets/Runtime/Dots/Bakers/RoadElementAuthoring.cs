@@ -13,70 +13,113 @@ public class RoadElementAuthoring : MonoBehaviour
         public override void Bake(RoadElement authoring)
         {    
             Entity entity = GetEntity(TransformUsageFlags.Dynamic);    
-            AddComponent(entity,new RoadElementComponent(authoring.settings));
+            AddComponent(entity,new RoadElementComponent(authoring.Settings));
 
-            Dictionary<RoadNode,Entity> entities = new Dictionary<RoadNode, Entity>();
+            Dictionary<RoadNode,Entity> nodeEntities = new ();
+            Dictionary<ConnectionBase,List<Entity>> laneEntities = new ();
+            Dictionary<ConnectionBase,Lane[]> graph = new ();
+
             int index = 0;
             authoring.rootNode.VisitNodes(node =>
             {
-                Entity entity = CreateAdditionalEntity(TransformUsageFlags.Dynamic,false,$"{index}_RoadNode");
+                Entity entity = CreateAdditionalEntity(TransformUsageFlags.Dynamic,false,$"RoadNode_{index}");
                 AddComponent(entity, new RoadNodeComponent()
                 {
                     Position = node.Position,
                     RoadElement = entity
                 });
                 AddComponent(entity,LocalTransform.FromPosition(node.Position));
-                AddBuffer<RoadConnections>(entity);
-                entities.Add(node,entity);
+                AddBuffer<Lanes>(entity);
+                nodeEntities.Add(node,entity);
                 index++;
             });
 
             index = 0;
-            authoring.rootNode.VisitEdges(connection =>
+            authoring.BuildGraph(graph,ConnectionDisplayMode.Lanes);
+            foreach(var element in graph)
             {
-                Entity connectionEntity = CreateAdditionalEntity(TransformUsageFlags.Dynamic,false,$"{index}_RoadConnection");
-                Entity nodeA = entities[connection.nodeA];
-                Entity nodeB = entities[connection.nodeB];
-                AddComponent(connectionEntity, new RoadConnectionComponent()
+                List<Entity> entities = new ();
+
+                foreach(var lane in element.Value)
                 {
-                    LocalHandleA = connection.LocalHandleA,
-                    LocalHandleB = connection.LocalHandleB,
-                    nodeA = nodeA,
-                    nodeB = nodeB
-                });
-                AddBuffer<ConnectionPointsA>(connectionEntity);
-                AddBuffer<ConnectionPointsB>(connectionEntity);
-                AddBuffer<ConnectionVehicles>(connectionEntity);
+                    Entity laneEntity = CreateAdditionalEntity(TransformUsageFlags.Dynamic,false,$"Lane_{index}");
+                    entities.Add(laneEntity);
+                    Entity nodeA = nodeEntities[element.Key.nodeA];
+                    Entity nodeB = nodeEntities[element.Key.nodeB];
 
-                AppendToBuffer(nodeA,new RoadConnections() { Connection = connectionEntity });
-                AppendToBuffer(nodeB,new RoadConnections() { Connection = connectionEntity });
+                    AddComponent(laneEntity, new LaneComponent()
+                    {
+                        nodeA = nodeA,
+                        nodeB = nodeB
+                    });         
+                    
+                    var buffer = AddBuffer<LanePoints>(laneEntity);
+                    AddBuffer<LaneVehicles>(laneEntity);
+                    AppendToBuffer(nodeA,new Lanes() { lane = laneEntity });
+                    AppendToBuffer(nodeB,new Lanes() { lane = laneEntity });
+                   
+                    buffer.EnsureCapacity(lane.points.Length);
+                    foreach(var point in lane.points)
+                        buffer.Add(point);
+                    
+                    index++;
+                }
+                laneEntities.Add(element.Key,entities);
+            }
 
-                Vector3 startPoint = authoring.transform.TransformPoint(connection.nodeA.Position);
-                Vector3 endPoint = authoring.transform.TransformPoint(connection.nodeB.Position);
-                Vector3 startHandler = authoring.transform.TransformPoint(connection.WorldHandleA);
-                Vector3 endHandler = authoring.transform.TransformPoint(connection.WorldHandleB);
+            foreach(var element in graph)
+            {
+                var connectionLanes = laneEntities[element.Key];
+                
 
-                var pointsB = BezierUtility.GetOffsetBezier(startPoint, startHandler, endHandler, endPoint,null,null, -authoring.settings.Width * 0.5f, 30);
-                var pointsA = BezierUtility.GetOffsetBezier(endPoint, endHandler, startHandler, startPoint,null,null, -authoring.settings.Width * 0.5f, 30);
-            
-                foreach(var point in pointsA)
-                    AppendToBuffer(connectionEntity, new ConnectionPointsA() { Position = point});    
-                foreach(var point in pointsB)
-                    AppendToBuffer(connectionEntity, new ConnectionPointsB() { Position = point});       
-                index++;
-            });
+                for(int i = 0; i < element.Value.Length; i++)
+                {
+                    var type = element.Value[i].type;
+                    Entity left = i > 0 ? connectionLanes[i-1] : Entity.Null;
+                    Entity right = i < element.Value.Length-1 ? connectionLanes[i+1] : Entity.Null;
+                    Entity laneEntity = connectionLanes[i];
+                   
+                    if(type == CurveType.ForwardLane)
+                    {
+                        var temp = left;
+                        left = right;
+                        right = temp;
+                    }
+
+                    AddComponent(laneEntity,new AdjacentLanesComponent()
+                    {
+                       leftLane = left,
+                       rightLane = right,
+                    });
+                    AddBuffer<NextLanes>(laneEntity);
+                }
+            }
+
+
+
+
+            // authoring.rootNode.VisitEdges(connection =>
+            // {
+
+            //     foreach(var point in pointsA)
+            //         AppendToBuffer(LaneEntity, new ConnectionPointsA() { Position = point});    
+            //     foreach(var point in pointsB)
+            //         AppendToBuffer(LaneEntity, new ConnectionPointsB() { Position = point});       
+    
+            // });
         }
-    }
 
+
+    }
     public class RoadElementAuthoringBaker : Baker<RoadElementAuthoring>
     {
         public override void Bake(RoadElementAuthoring authoring)
         {
             if(authoring.settings != null)
             {
-                Entity entity = GetEntity(TransformUsageFlags.Dynamic);  
-                AddComponent(entity,new VehicleSpawner(){ count = authoring.settings.count});
-                AddComponent<SpawnNewVehicles>(entity);
+              //  Entity entity = GetEntity(TransformUsageFlags.Dynamic);  
+              //  AddComponent(entity,new VehicleSpawner(){ count = authoring.settings.count});
+               // AddComponent<SpawnNewVehicles>(entity);
             }
         }
     }
