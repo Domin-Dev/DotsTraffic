@@ -7,7 +7,6 @@ using UnityEngine;
 
 public class RoadElementAuthoring : MonoBehaviour
 {
-    public SpawnerSettings settings;
     public class Baker : Baker<RoadElement>
     {
         public override void Bake(RoadElement authoring)
@@ -49,14 +48,15 @@ public class RoadElementAuthoring : MonoBehaviour
 
                     AddComponent(laneEntity, new LaneComponent()
                     {
-                        nodeA = nodeA,
-                        nodeB = nodeB
+                        nodeFrom = nodeA,
+                        nodeTo = nodeB
                     });         
                     
                     var buffer = AddBuffer<LanePoints>(laneEntity);
                     AddBuffer<LaneVehicles>(laneEntity);
-                    AppendToBuffer(nodeA,new Lanes() { lane = laneEntity });
-                    AppendToBuffer(nodeB,new Lanes() { lane = laneEntity });
+                    AddBuffer<NextLanes>(laneEntity);
+                    AppendToBuffer(nodeA,new Lanes() { Lane = laneEntity });
+                    AppendToBuffer(nodeB,new Lanes() { Lane = laneEntity });
                    
                     buffer.EnsureCapacity(lane.points.Length);
                     foreach(var point in lane.points)
@@ -70,57 +70,39 @@ public class RoadElementAuthoring : MonoBehaviour
             foreach(var element in graph)
             {
                 var connectionLanes = laneEntities[element.Key];
-                
+                var nextlink = element.Key.nodeB.GetNextConnection(element.Key);
 
                 for(int i = 0; i < element.Value.Length; i++)
                 {
-                    var type = element.Value[i].type;
+                    var lane = element.Value[i];
                     Entity left = i > 0 ? connectionLanes[i-1] : Entity.Null;
                     Entity right = i < element.Value.Length-1 ? connectionLanes[i+1] : Entity.Null;
                     Entity laneEntity = connectionLanes[i];
                    
-                    if(type == CurveType.ForwardLane)
+                    if(lane.type == CurveType.ForwardLane)
                     {
                         var temp = left;
                         left = right;
                         right = temp;
                     }
-
                     AddComponent(laneEntity,new AdjacentLanesComponent()
                     {
                        leftLane = left,
                        rightLane = right,
                     });
-                    AddBuffer<NextLanes>(laneEntity);
+
+                    if(lane.nextLane >= 0)
+                    {
+                        var next = laneEntities[nextlink][lane.nextLane];
+                        if(lane.type == CurveType.ForwardLane)
+                            AppendToBuffer(laneEntity,new NextLanes(){ Lane = next});
+                        else if(lane.type == CurveType.BackwardLane)
+                            AppendToBuffer(next, new NextLanes(){ Lane = laneEntity});
+                    }
                 }
-            }
-
-
-
-
-            // authoring.rootNode.VisitEdges(connection =>
-            // {
-
-            //     foreach(var point in pointsA)
-            //         AppendToBuffer(LaneEntity, new ConnectionPointsA() { Position = point});    
-            //     foreach(var point in pointsB)
-            //         AppendToBuffer(LaneEntity, new ConnectionPointsB() { Position = point});       
-    
-            // });
+            };
         }
 
 
-    }
-    public class RoadElementAuthoringBaker : Baker<RoadElementAuthoring>
-    {
-        public override void Bake(RoadElementAuthoring authoring)
-        {
-            if(authoring.settings != null)
-            {
-              //  Entity entity = GetEntity(TransformUsageFlags.Dynamic);  
-              //  AddComponent(entity,new VehicleSpawner(){ count = authoring.settings.count});
-               // AddComponent<SpawnNewVehicles>(entity);
-            }
-        }
     }
 }

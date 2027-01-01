@@ -282,7 +282,7 @@ public class RoadElement : MonoBehaviour
             if(cutStart >= 0)
                 joinPoint = joinPoint - (math.min(joinPoint,cutEnd) -cutStart) + 1;
             
-            to.JoinPoint = EntireConnection ? to.points.Count - joinPoint : joinPoint;
+            to.JoinPoint = joinPoint;// EntireConnection ? to.points.Count - joinPoint : joinPoint;
             to.isCore = true;         
             curves[indexTo] = to;
         }

@@ -1,5 +1,5 @@
 using Unity.Entities;
 public struct Lanes : IBufferElementData
 {
-    public Entity lane;
+    public Entity Lane;
 }

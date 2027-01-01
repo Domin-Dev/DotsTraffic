@@ -33,8 +33,8 @@ public class RoadSceneGUIController
             int k = 0;
             foreach(var p in i.Value)
             {
-                if(k == 0)
-                    Debug.Log("uwaga "+ p.nextLane); 
+                //i//f(k == 0)
+                   // Debug.Log("uwaga "+ p.nextLane); 
                 func(isSelected,p);
                 k++;
             }
@@ -61,8 +61,8 @@ public class RoadSceneGUIController
     {
         road.rootNode.VisitNodes((RoadNode node) =>
         {  
-         //   if(node == road.rootNode )
-           //  return;
+           //if(node == road.rootNode )
+            // return;
 
             Vector3 worldPoint = road.transform.TransformPoint(node.Position);
             bool isSelected = controller.IsSelected(node);

@@ -1,13 +1,11 @@
-
-using System.Collections.Generic;
-using System.Diagnostics;
 using Unity.Entities;
-using Unity.Transforms;
 using UnityEngine;
 
 public class VehicleAuthoring : MonoBehaviour
 {
     public float Speed;
+    public float MaxSpeed;
+
     [SerializeField] private AnimationCurve accelerationCurve; 
     public class Baker : Baker<VehicleAuthoring>
     {

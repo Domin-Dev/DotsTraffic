@@ -49,7 +49,7 @@ MonoBehaviour:
   - {r: 0.8, g: 0, b: 0.48000032, a: 1}
   handleSizeRelativeToRoadPoint: 0.75
   DirectionArrowSize: 0.4
-  DirectionArrowOffset: 2
+  DirectionArrowOffset: 1
   ConnectionPointStyle:
     HandleType: 1
     NormalColor: {r: 1, g: 0, b: 0, a: 1}

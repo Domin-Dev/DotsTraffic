@@ -9,42 +9,41 @@ using UnityEngine.Pool;
 
 public partial struct VehicleMoveSystem : ISystem
 {
-    private BufferLookup<ConnectionPointsA> pointsA;
-    private BufferLookup<ConnectionPointsB> pointsB;
+    private BufferLookup<LanePoints> points;
     private BufferLookup<Lanes> roadConnections;
+    private BufferLookup<NextLanes> nextLanes;
     private ComponentLookup<LaneComponent> connectionLookup;
     public void OnCreate(ref SystemState state)
     {
         state.RequireForUpdate<VehicleComponent>();
-        pointsA = SystemAPI.GetBufferLookup<ConnectionPointsA>(true);
-        pointsB = SystemAPI.GetBufferLookup<ConnectionPointsB>(true);
+        points = SystemAPI.GetBufferLookup<LanePoints>(true);
         connectionLookup = SystemAPI.GetComponentLookup<LaneComponent>(true);
         roadConnections = SystemAPI.GetBufferLookup<Lanes>(true);
+        nextLanes = SystemAPI.GetBufferLookup<NextLanes>(true);
     }
     public void OnUpdate(ref SystemState state)
     {
-        pointsA.Update(ref state);
-        pointsB.Update(ref state);
+        points.Update(ref state);
         connectionLookup.Update(ref state);
         roadConnections.Update(ref state);
+        nextLanes.Update(ref state);
 
-        var prefabs = SystemAPI.GetSingleton<EntitiesReferences>();
         var ecb = new EntityCommandBuffer(Allocator.Temp);
         float deltaTime = SystemAPI.Time.DeltaTime;
 
         foreach ((RefRW<LocalTransform> position,RefRO<VehicleStats> stats,RefRW<VehicleComponent> vehicle) in
         SystemAPI.Query<RefRW<LocalTransform>,RefRO<VehicleStats>,RefRW<VehicleComponent>>())
         {
+            if(vehicle.ValueRO.CurrentLane == Entity.Null)
+                continue;
+
             float distance = stats.ValueRO.Speed * deltaTime;
             int nextPointIndex = vehicle.ValueRO.PointIndex + 1;
 
             while(distance > 0f)
             {
                 float3 nextPosition;
-                if(vehicle.ValueRO.directionA)
-                    nextPosition = pointsA[vehicle.ValueRO.CurrentRoadConnection][nextPointIndex].Position;
-                else
-                    nextPosition = pointsB[vehicle.ValueRO.CurrentRoadConnection][nextPointIndex].Position;
+                nextPosition = points[vehicle.ValueRO.CurrentLane][nextPointIndex];
                 
                 float distanceToNext = math.distance(position.ValueRO.Position,nextPosition);
                 if(distanceToNext > distance)
@@ -56,26 +55,33 @@ public partial struct VehicleMoveSystem : ISystem
                 {
                     distance -= distanceToNext;
                     position.ValueRW.Position = nextPosition;
-                    if((vehicle.ValueRO.directionA ? pointsA[vehicle.ValueRO.CurrentRoadConnection].Length : pointsB[vehicle.ValueRO.CurrentRoadConnection].Length) <= nextPointIndex + 1)
+                    if(points[vehicle.ValueRO.CurrentLane].Length <= nextPointIndex + 1)
                     {
-                        var connection = connectionLookup[vehicle.ValueRO.CurrentRoadConnection];
-                        Entity nodeEntity = vehicle.ValueRO.directionA ? connection.nodeA : connection.nodeB;
+                        var next = nextLanes[vehicle.ValueRO.CurrentLane];
+                        if(next.Length == 0)
+                        {
+                            vehicle.ValueRW.CurrentLane = Entity.Null;   
+                            continue;
+                        }
+
+                        var nextLane = next[0];
                         nextPointIndex = 0;
+                        vehicle.ValueRW.CurrentLane = nextLane;
+
+                        // var connection = connectionLookup[vehicle.ValueRO.CurrentLane];
+                        // Entity nodeEntity = connection.nodeTo;
+                        // nextPointIndex = 0;
                         
-                        var buffer = roadConnections[nodeEntity];
-                        var newConnection =  buffer[UnityEngine.Random.Range(0,buffer.Length)];
-                        vehicle.ValueRW.CurrentRoadConnection =  newConnection.lane;
-                        vehicle.ValueRW.directionA = connectionLookup[newConnection.lane].nodeB == nodeEntity;
+                        // var buffer = roadConnections[nodeEntity];
+                        // var newConnection = buffer[UnityEngine.Random.Range(0,buffer.Length)];
+
+                        // vehicle.ValueRW.CurrentLane =  newConnection.Lane;
+                        // vehicle.ValueRW.directionA = connectionLookup[newConnection.Lane].nodeTo == nodeEntity;
                     }
                     else
                         nextPointIndex++;
 
-
-                    if(vehicle.ValueRO.directionA)
-                        nextPosition = pointsA[vehicle.ValueRO.CurrentRoadConnection][nextPointIndex].Position;
-                    else
-                        nextPosition = pointsB[vehicle.ValueRO.CurrentRoadConnection][nextPointIndex].Position;
-
+                    nextPosition = points[vehicle.ValueRO.CurrentLane][nextPointIndex];
                     position.ValueRW.Rotation = quaternion.LookRotationSafe(math.normalizesafe(nextPosition -  position.ValueRW.Position), math.up());
                 }
             }
